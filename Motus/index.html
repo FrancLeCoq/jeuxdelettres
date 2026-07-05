@@ -612,6 +612,25 @@ function resumeCompetition(){
   G=saved;
   G.startTime=Date.now()-(G.elapsed||0);
   startGame();
+  /* Auto-reparation : si la sauvegarde date de la fin d'une grille
+     (toutes les lignes jouees, mot non trouve), on rejoue la sequence
+     de perte de vie au lieu de laisser une grille morte et figee. */
+  if(!G.won && G.row>=G.maxTries){
+    if(G.lifeLost){
+      /* vie deja decomptee avant la fermeture : on re-propose la suite */
+      if(G.lives<=0){ setTimeout(()=>onGameOver(),400); }
+      else setTimeout(()=>showModal({
+        img:IMG.coq_triste, cls:'lose', title:'-1 ❤️',
+        word:G.word, wordLabel:t('theWordWas'),
+        text:`${G.lives} ❤️`,
+        btn1:t('nextWord'), btn2:t('toMenu'),
+        action1:()=>{ closeModal(); compNextWord(); },
+        action2:()=>finishCompetition()
+      }),400);
+    } else {
+      setTimeout(()=>loseLifeComp(),400);
+    }
+  }
 }
 function loadCompSave(){ try{const s=localStorage.getItem('flc_compSave'); return s?JSON.parse(s):null;}catch(e){return null;} }
 function saveComp(){ if(!G||G.mode!=='comp')return; localStorage.setItem('flc_compSave',JSON.stringify(G)); }
@@ -963,6 +982,7 @@ function onLoseUnique(){
 
 /* competition: losing a word costs a life */
 function loseLifeComp(){
+  G.lifeLost=true;   /* marque la vie comme decomptee (pour la reprise) */
   G.lives--;
   updateHUD();
   flashLifeLost();
@@ -985,11 +1005,13 @@ function compNextWord(){
   G.step=(G.step||0)+1;
   const li=compLevelForStep(G.step);
   const lv=LEVELS[li];
-  const word=pickWord(lv.len);
+  const word=pickWord(lv.len, difficultyFor(li));
   G.levelIndex=li; G.len=lv.len; G.maxTries=lv.tries;
   G.word=word; G.firstLetter=word[0];
   G.guesses=[]; G.current=''; G.cells=[]; G.cursor=1; G.found=[]; G.row=0; G.keyState={}; G.finished=false; G.won=false;
+  G.lifeLost=false;
   startGame();
+  persist();
 }
 
 function onGameOver(){
