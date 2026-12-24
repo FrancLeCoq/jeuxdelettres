@@ -443,7 +443,7 @@ const I18N = {
     loseTextU:'Trop d\'erreurs ! Francis est triste...',
     nextLvl:'Niveau suivant débloqué !', allDone:'Tu as terminé tous les niveaux ! Légende !',
     replay:'Rejouer', nextLevel:'Niveau suivant', backMenu:'Retour au menu', toMenu:'Menu',
-    hintUsed:'💡 Indice utilisé (-200 $FRANC)', noHint:'Tous les mots sont déjà trouvés',
+    hint:'Indice 200', hintUsed:'💡 Indice utilisé (-200 $FRANC)', noHint:'Tous les mots sont déjà trouvés',
     noFranc:'❌ Pas assez de $FRANC pour un indice', maxHints:'❌ Limite de 4 indices atteinte',
     countLabel:'Révélateur', countLabelOn:'Révélateur ✓',
     countBought:'🔢 Première lettre de chaque mot révélée (-400 $FRANC)',
@@ -452,7 +452,7 @@ const I18N = {
     walletFranc:'✅ <b>$FRANC détecté !</b>', walletNo:'⚠️ Wallet connecté — aucun $FRANC',
     walletNone:'👛 Wallet non connecté',
     wConnected:'✅ Connecté', wNoFranc:'⚠️ Connecté — aucun $FRANC', wNotConnected:'Non connecté',
-    newScore:'🎉 Nouveau record ! $FRANC sauvegardé', loading:'Chargement des mots...',
+    newScore:'🎉 Score enregistré', loading:'Chargement des mots...',
     bestTime:'Meilleur temps', newBest:'🏅 Nouveau meilleur temps !'
   },
   en:{
@@ -474,7 +474,7 @@ const I18N = {
     loseTextU:'Too many mistakes! Francis is sad...',
     nextLvl:'Next level unlocked!', allDone:'You finished every level! Legend!',
     replay:'Replay', nextLevel:'Next level', backMenu:'Back to menu', toMenu:'Menu',
-    hintUsed:'💡 Hint used (-200 $FRANC)', noHint:'All words already found',
+    hint:'Hint 200', hintUsed:'💡 Hint used (-200 $FRANC)', noHint:'All words already found',
     noFranc:'❌ Not enough $FRANC for a hint', maxHints:'❌ 4-hint limit reached',
     countLabel:'Reveal', countLabelOn:'Reveal ✓',
     countBought:'🔢 First letter of each word revealed (-400 $FRANC)',
@@ -483,7 +483,7 @@ const I18N = {
     walletFranc:'✅ <b>$FRANC detected!</b>', walletNo:'⚠️ Wallet connected — no $FRANC',
     walletNone:'👛 Wallet not connected',
     wConnected:'✅ Connected', wNoFranc:'⚠️ Connected — no $FRANC', wNotConnected:'Not connected',
-    newScore:'🎉 New record! $FRANC saved', loading:'Loading words...',
+    newScore:'🎉 Score saved', loading:'Loading words...',
     bestTime:'Best time', newBest:'🏅 New best time!'
   }
 };
@@ -840,9 +840,11 @@ async function resumeCompetition(){
   await ensureBank();
   G=saved; G.startTime=Date.now()-(G.elapsed||0);
   startGame();
+  // grille deja terminee avant la fermeture : recompense deja versee, on repropose la suite
+  if(G.won || G.foundCount>=G.words.length){ G.won=true; showCompWin(); }
 }
-function loadCompSave(){try{const s=localStorage.getItem('flc_wsSave');return s?JSON.parse(s):null;}catch(e){return null;}}
-function saveComp(){if(!G||G.mode!=='comp')return; localStorage.setItem('flc_wsSave',JSON.stringify(G));}
+function loadCompSave(){try{const s=JSON.parse(localStorage.getItem('flc_wsSave')||'null');return s&&s.lives>0?s:null;}catch(e){return null;}}
+function saveComp(){if(!G||G.mode!=='comp'||G.over)return; localStorage.setItem('flc_wsSave',JSON.stringify(G));}
 function clearCompSave(){localStorage.removeItem('flc_wsSave');}
 
 /* ---- Meilleur temps par niveau (mode grille unique) ---- */
@@ -990,7 +992,7 @@ function cellFromPoint(x,y){
 }
 function onPointerDown(e){
   const el=cellFromPoint(e.clientX,e.clientY); if(!el)return;
-  if(document.body.classList.contains('locked-board'))return;
+  if(document.body.classList.contains('locked-board')||G.won||G.over)return;
   dragging=true; selStart=+el.dataset.idx; selCells=[selStart];
   paintSel(); e.preventDefault();
 }
@@ -1098,6 +1100,11 @@ function evaluateSelection(){
     const setW=w.cells.slice().sort((a,b)=>a-b).join(',');
     if(setW===setSel){hit=w;break;}
   }
+  // le hasard peut former le meme mot ailleurs dans la grille : il compte aussi
+  if(!hit){
+    hit=G.words.find(w=>!w.found && (w.grid===str||w.grid===rev))||null;
+    if(hit) hit.cells=(hit.grid===str)?selCells.slice():selCells.slice().reverse();
+  }
   if(hit){
     hit.found=true; G.foundCount++;
     paintWordFound(hit);
@@ -1110,8 +1117,8 @@ function evaluateSelection(){
   if(G.mode==='comp'){
     G.lives--;
     if(navigator.vibrate)navigator.vibrate(120);
+    if(G.lives<=0){ updateHUD(); onGameOver(); return; }
     persist();
-    if(G.lives<=0){ updateHUD(); setTimeout(()=>onGameOver(),500); return; }
     flashLifeLost();
     updateHUD();
   } else {
@@ -1127,7 +1134,7 @@ function evaluateSelection(){
    TOOLS — HINT (reveal one word) & REVEAL (first letter of each word)
    ===================================================================== */
 function hintWord(){
-  if(G.mode!=='comp')return;
+  if(G.mode!=='comp'||G.won||G.over)return;
   if(G.hintsUsed>=MAX_HINTS){toast(t('maxHints'));return;}
   if(getFranc()<HINT_COST){toast(t('noFranc'));return;}
   const remaining=G.words.filter(w=>!w.found);
@@ -1147,7 +1154,7 @@ function updateHintLabel(){
 }
 
 function buyRevealHelp(){
-  if(!G||G.mode!=='comp')return;
+  if(!G||G.mode!=='comp'||G.won||G.over)return;
   if(G.revealHelp){toast(t('countOn'));return;}
   if(getFranc()<REVEAL_COST){toast(t('noFrancCount'));return;}
   addFranc(-REVEAL_COST); G.revealHelp=true;
@@ -1219,20 +1226,27 @@ function persist(){ if(G&&G.mode==='comp'){G.elapsed=Date.now()-G.startTime; sav
 /* =====================================================================
    WIN / LOSE / GAME OVER
    ===================================================================== */
+function showCompWin(){
+  stopTimer(); updateHUD();
+  const hasNext=G.levelIndex<LEVELS.length-1;
+  setMiniCoq(IMG.coq_coeur,30000);
+  showModal({
+    img:IMG.coq_coeur, cls:'win', title:t('bravo'),
+    score:`+${GRID_REWARD} $FRANC`,
+    text: hasNext?t('nextLvl'):t('allDone'),
+    btn1: hasNext?t('nextLevel'):t('backMenu'), btn2:t('toMenu'),
+    action1: hasNext ? ()=>{ nextCompLevel(); } : ()=>finishCompetition(),
+    action2: ()=>finishCompetition()
+  });
+}
 function onWin(){
+  if(G.won)return;                 // une grille n'est payee qu'une fois
+  G.won=true;
   stopTimer(); G.elapsed=Date.now()-G.startTime;
   if(G.mode==='comp'){
     addFranc(GRID_REWARD); G.francEarned=(G.francEarned||0)+GRID_REWARD;
-    const hasNext=G.levelIndex<LEVELS.length-1;
-    setMiniCoq(IMG.coq_coeur,30000); persist();
-    showModal({
-      img:IMG.coq_coeur, cls:'win', title:t('bravo'),
-      score:`+${GRID_REWARD} $FRANC`,
-      text: hasNext?t('nextLvl'):t('allDone'),
-      btn1: hasNext?t('nextLevel'):t('backMenu'), btn2:t('toMenu'),
-      action1: hasNext ? ()=>{ nextCompLevel(); } : ()=>finishCompetition(),
-      action2: ()=>finishCompetition()
-    });
+    persist();
+    showCompWin();
   } else {
     setMiniCoq(IMG.coq_coeur,30000);
     /* grille unique : on enregistre le meilleur temps du niveau */
@@ -1253,10 +1267,12 @@ function nextCompLevel(){
   const {grid,words,N}=makeGrid(lv);
   G.levelIndex=li; G.N=N; G.grid=grid; G.words=words; G.foundCount=0;
   G.errors=0; G.hintsUsed=0; G.revealHelp=false; G.startTime=Date.now(); G.elapsed=0;
-  closeModal(); startGame();
+  G.won=false;
+  closeModal(); startGame(); persist();
 }
 
 function onLoseUnique(){
+  G.over=true;
   playDefeat(()=>{
     showModal({
       img:IMG.coq_triste, cls:'lose', title:t('gameOver'), text:t('loseTextU'),
@@ -1267,6 +1283,8 @@ function onLoseUnique(){
   });
 }
 function onGameOver(){
+  if(G.over)return;
+  G.over=true;
   const francRun=(G.francEarned||0);
   const levelsCleared=Math.max(1,G.levelIndex);
   saveScore(francRun, levelsCleared); clearCompSave();
@@ -1284,7 +1302,12 @@ function onGameOver(){
 function playDefeat(onDone){
   stopTimer(); document.body.classList.add('locked-board');
   G.words.forEach(w=>{ if(!w.found) paintWordFound(w,false); });
-  setTimeout(()=>{document.body.classList.remove('locked-board'); onDone();}, 2200);
+  const g=G;
+  setTimeout(()=>{
+    document.body.classList.remove('locked-board');
+    // le joueur a pu revenir au menu pendant la sequence
+    if(G===g && !document.getElementById('screenGame').classList.contains('hidden')) onDone();
+  }, 2200);
 }
 function finishCompetition(){
   const francRun=(G.francEarned||0);
