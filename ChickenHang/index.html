@@ -733,13 +733,21 @@ function resumeCompetition(){
   if(!saved){newCompetition();return;}
   G=saved;
   G.startTime=Date.now()-(G.elapsed||0);
+  /* mot deja sauve avant la fermeture : recompense deja versee, on repropose la suite */
+  if(G.won || G.word.split('').every(l=>G.revealed.indexOf(l)>=0)){
+    G.won=true; G.finished=true;
+    startGame(); showCompWin();
+    return;
+  }
+  if(G.errors>=G.maxErr) G.finished=true;
   startGame();
+  if(G.finished) renderWord(true);
   /* Auto-réparation : sauvegarde datant de la fin d'un mot (Francis pendu
      juste avant la fermeture) -> on rejoue la séquence de perte de vie. */
   if(!G.won && G.errors>=G.maxErr){
     if(G.lifeLost){
-      if(G.lives<=0){ setTimeout(()=>onGameOver(),400); }
-      else setTimeout(()=>showModal({
+      if(G.lives<=0){ later(()=>onGameOver(),400); }
+      else later(()=>showModal({
         img:IMG.coq_triste, cls:'lose', title:'-1 ❤️',
         word:G.word, wordLabel:t('theWordWas'),
         text:`${G.lives} ❤️`,
@@ -748,12 +756,12 @@ function resumeCompetition(){
         action2:()=>finishCompetition()
       }),400);
     } else {
-      setTimeout(()=>loseLifeComp(),400);
+      later(()=>loseLifeComp(),400);
     }
   }
 }
 function loadCompSave(){ try{const s=localStorage.getItem('flc_chSave'); return s?JSON.parse(s):null;}catch(e){return null;} }
-function saveComp(){ if(!G||G.mode!=='comp')return; localStorage.setItem('flc_chSave',JSON.stringify(G)); }
+function saveComp(){ if(!G||G.mode!=='comp'||G.over)return; localStorage.setItem('flc_chSave',JSON.stringify(G)); }
 function clearCompSave(){localStorage.removeItem('flc_chSave');}
 
 /* ---- Meilleur temps par niveau (mode mot libre) ---- */
@@ -1023,9 +1031,7 @@ function proposeLetter(ch){
       }
     }
     if(navigator.vibrate)navigator.vibrate(30);
-    persist(); updateHUD();
-    const allFound=G.word.split('').every(l=>G.revealed.indexOf(l)>=0);
-    if(allFound){ setTimeout(()=>onWin(), 500); }
+    if(!settleWin()){ persist(); updateHUD(); }
   } else {
     G.tried[ch]='absent';
     G.errors++;
@@ -1033,8 +1039,12 @@ function proposeLetter(ch){
     drawPerch(); renderPlumes(); refreshKbd(); updateHUD();
     setMiniCoq(IMG.coq_stupefait, 4000);
     if(navigator.vibrate)navigator.vibrate(80);
+    if(G.errors>=G.maxErr){
+      G.finished=true;
+      if(G.mode==='comp'){ G.lives--; G.lifeLost=true; }   // decompte tout de suite, l'animation suit
+      later(()=>onHanged(), 1100);
+    }
     persist();
-    if(G.errors>=G.maxErr){ setTimeout(()=>onHanged(), 1100); }
   }
 }
 
@@ -1050,10 +1060,9 @@ function buyHint(){
   const ch=missing[(Math.random()*missing.length)|0];
   G.tried[ch]='good'; G.revealed.push(ch);
   G.hintsUsed++; addFranc(-HINT_COST);
-  renderWord(); refreshKbd(); updateHintLabel(); updateHUD(); persist();
+  renderWord(); refreshKbd(); updateHintLabel(); updateHUD();
   toast(t('hintUsed'));
-  const allFound=G.word.split('').every(l=>G.revealed.indexOf(l)>=0);
-  if(allFound){ setTimeout(()=>onWin(), 500); }
+  if(!settleWin()) persist();
 }
 function updateHintLabel(){
   const lbl=document.getElementById('lblHint');
@@ -1080,23 +1089,39 @@ function updateFeatherLabel(){
 /* =====================================================================
    VICTOIRE / DÉFAITE
    ===================================================================== */
-function onWin(){
-  stopTimer();
+/* Run fn later, only if the same game is still on screen (not if the player left) */
+function later(fn,ms){
+  const g=G;
+  setTimeout(()=>{ if(G===g && !document.getElementById('screenGame').classList.contains('hidden')) fn(); },ms);
+}
+/* Mot complet ? On verse la recompense et on sauvegarde tout de suite, puis on affiche. */
+function settleWin(){
+  if(G.finished || !G.word.split('').every(l=>G.revealed.indexOf(l)>=0)) return false;
   G.won=true; G.finished=true;
   G.elapsed=Date.now()-G.startTime;
+  if(G.mode==='comp'){ addFranc(WORD_REWARD); G.francEarned=(G.francEarned||0)+WORD_REWARD; }
+  persist();
+  later(()=>onWin(), 500);
+  return true;
+}
+function showCompWin(){
+  stopTimer();
+  updateHUD();
+  setMiniCoq(IMG.coq_coeur, 30000);
+  showModal({
+    img:IMG.coq_coeur, cls:'win', title:t('bravo'),
+    word:G.word, wordLabel:t('theWord'), score:`+${WORD_REWARD} $FRANC`,
+    text:t('winText'),
+    btn1:t('nextWord'), btn2:t('toMenu'),
+    action1:()=>{ closeModal(); compNextWord(); },
+    action2:()=>finishCompetition()
+  });
+}
+function onWin(){
+  stopTimer();
   setMiniCoq(IMG.coq_coeur, 30000);
   if(G.mode==='comp'){
-    addFranc(WORD_REWARD);
-    G.francEarned=(G.francEarned||0)+WORD_REWARD;
-    persist();
-    showModal({
-      img:IMG.coq_coeur, cls:'win', title:t('bravo'),
-      word:G.word, wordLabel:t('theWord'), score:`+${WORD_REWARD} $FRANC`,
-      text:t('winText'),
-      btn1:t('nextWord'), btn2:t('toMenu'),
-      action1:()=>{ closeModal(); compNextWord(); },
-      action2:()=>finishCompetition()
-    });
+    showCompWin();
   } else {
     const isRecord=saveBestTime(G.levelIndex, G.elapsed);
     const best=getBestTimes()[G.levelIndex];
@@ -1131,12 +1156,12 @@ function onLoseUnique(){
 }
 
 function loseLifeComp(){
-  G.lives--; G.lifeLost=true;
+  if(!G.lifeLost){ G.lives--; G.lifeLost=true; }   // une seule vie par mot perdu
   persist();
   flashLifeLost();
   updateHUD();
-  if(G.lives<=0){ setTimeout(()=>onGameOver(), 1000); return; }
-  setTimeout(()=>showModal({
+  if(G.lives<=0){ later(()=>onGameOver(), 1000); return; }
+  later(()=>showModal({
     img:IMG.coq_triste, cls:'lose', title:'-1 ❤️',
     word:G.word, wordLabel:t('theWordWas'),
     text:`${G.lives} ❤️`,
@@ -1165,7 +1190,7 @@ function compNextWord(){
 }
 
 function onGameOver(){
-  G.finished=true;
+  G.finished=true; G.over=true;
   const francRun=(G.francEarned||0);
   const wordsSaved=Math.round(francRun/WORD_REWARD);
   saveScore(wordsSaved, francRun);
