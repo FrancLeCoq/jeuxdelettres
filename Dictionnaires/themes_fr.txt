@@ -1,0 +1,165 @@
+# Thèmes de Mots mêlés (et indices de ChickenHang).
+# [cle | emoji | titre affiché] puis les mots, de 3 à 10 lettres, avec leurs accents.
+# On peut ajouter, retirer ou créer des thèmes : garder au moins 40 mots par thème, de longueurs variées.
+# Après modification : python3 Dictionnaires/tools/construire_dictionnaires.py
+
+[ferme | 🚜 | À la ferme]
+coq poule œuf poussin vache cochon mouton agneau brebis chèvre âne cheval jument poulain canard oie dinde lapin
+veau taureau bélier tracteur grange étable écurie foin paille blé maïs orge champ récolte moisson fermier berger
+puits lait beurre fromage charrue enclos clôture abreuvoir silo fourche grain fumier râteau semence verger mare
+ferme meule cane porcelet troupeau
+
+[animaux | 🦁 | Animaux sauvages]
+lion tigre ours loup renard lynx singe gorille éléphant girafe zèbre panda koala kangourou crocodile
+serpent lézard cerf biche sanglier blaireau hérisson écureuil castor loutre belette marmotte chamois bison buffle
+gazelle antilope guépard léopard panthère hyène chacal puma jaguar chameau lama tortue grenouille crapaud taupe
+souris mulot élan renne tapir
+
+[oiseaux | 🦉 | Les oiseaux]
+aigle faucon hibou chouette corbeau corneille pie moineau mésange merle pigeon colombe hirondelle cigogne héron
+cygne canard oie paon perroquet perruche canari toucan flamant pélican mouette goéland albatros autruche
+vautour buse caille perdrix faisan alouette rossignol pinson coucou bec aile plume nid envol couvée duvet
+ramage migration manchot colibri geai
+
+[mer | 🌊 | Au bord de la mer]
+vague plage sable coquille crabe crevette homard moule huître méduse dauphin baleine requin phoque morse pieuvre
+poulpe algue corail étoile phare port quai bateau voilier barque chalutier marin matelot capitaine
+ancre voile rame filet marée écume île récif lagon falaise dune digue mouette pêcheur océan tempête horizon
+sirène plongeur thon sardine coquillage
+
+[cuisine | 🍳 | En cuisine]
+casserole poêle marmite couteau cuillère louche fouet four plaque évier frigo tablier recette farine sucre sel
+poivre huile vinaigre moutarde beurre ail oignon persil thym laurier sauce soupe potage ragoût gratin omelette
+purée quiche crêpe rôti grillade assiette bol verre nappe torchon passoire râpe balance mixeur bouillon
+épice cannelle marinade salade vaisselle
+
+[gourmand | 🍰 | Gourmandises]
+chocolat caramel bonbon gâteau tarte crêpe gaufre biscuit brioche croissant éclair macaron meringue nougat praline
+sucette glace sorbet crème vanille miel confiture beignet flan mousse madeleine cookie sablé guimauve réglisse
+dragée truffe galette pudding compote sirop sucre noisette amande bûche tartine goûter nappage cacao
+pastille chouquette pâte charlotte chantilly
+
+[fruits | 🍓 | Fruits et légumes]
+pomme poire pêche abricot cerise fraise framboise mûre myrtille groseille raisin melon pastèque prune banane ananas
+mangue kiwi orange citron mandarine figue datte grenade carotte tomate salade radis navet poireau chou brocoli
+épinard courgette aubergine concombre poivron potiron courge oignon ail artichaut asperge haricot lentille fenouil
+betterave céleri panais avocat noix châtaigne rhubarbe
+
+[maison | 🏠 | À la maison]
+porte fenêtre toit mur salon cuisine chambre grenier cave couloir escalier balcon terrasse jardin garage
+cheminée lampe canapé fauteuil table chaise buffet armoire étagère commode tiroir miroir rideau tapis coussin
+lit oreiller drap couette réveil horloge vase bougie clé serrure sonnette volet plafond parquet robinet
+baignoire douche lavabo savon serviette balai
+
+[corps | 💪 | Le corps]
+tête cheveu front œil sourcil cil nez joue oreille bouche lèvre dent langue menton cou nuque épaule bras coude
+poignet main doigt pouce ongle paume poitrine dos ventre nombril hanche jambe cuisse genou mollet cheville
+pied orteil talon peau muscle cœur poumon foie estomac cerveau sang veine crâne barbe moustache
+
+[mode | 👗 | Mode et vêtements]
+robe jupe pantalon chemise pull veste manteau blouson gilet costume cravate foulard écharpe gant bonnet chapeau
+béret casquette chaussette soulier botte sandale basket talon ceinture bouton poche col manche capuche short
+maillot pyjama peignoir collant tablier bijou collier bague bracelet montre lunettes parapluie laine soie coton
+velours dentelle ruban ourlet
+
+[metiers | 👩‍🚒 | Métiers]
+boulanger boucher pompier policier médecin infirmier dentiste avocat juge facteur coiffeur cuisinier serveur
+maçon plombier menuisier peintre jardinier fermier berger pêcheur marin pilote chauffeur acteur chanteur danseur
+musicien écrivain poète libraire fleuriste bijoutier couturier tailleur horloger banquier notaire
+architecte ingénieur mécanicien soudeur garagiste vendeur éditeur
+
+[sports | ⚽ | Sports et jeux]
+football rugby tennis basket handball natation judo karaté escrime boxe course marathon sprint saut plongeon
+voile surf ski patin hockey golf vélo escalade aviron équipe match but ballon raquette filet arbitre stade
+piste podium médaille coupe champion victoire défaite entraîneur joueur échecs dames cartes pion belote
+pétanque billard yoga
+
+[musique | 🎵 | En musique]
+piano guitare violon flûte trompette tambour batterie harpe saxophone clarinette accordéon orgue basse cymbale
+note mélodie rythme refrain couplet chanson concert orchestre chœur chorale solo opéra jazz rock blues valse
+tango rap disque micro scène partition gamme accord archet corde tempo baguette chanteur trombone
+harmonica sonate fanfare ballade
+
+[ecole | 🎒 | À l'école]
+classe élève maître maîtresse tableau craie cahier livre crayon stylo gomme règle trousse cartable compas ciseaux
+colle feuille page encre dictée calcul lecture leçon devoir exercice note bulletin examen récréation cantine
+préau bureau chaise histoire géométrie dessin poésie alphabet lettre mot phrase verbe question réponse carnet
+diplôme agenda addition buvard
+
+[voyage | ✈️ | En voyage]
+avion train bateau voiture vélo moto bus camion métro tramway fusée ferry taxi gare aéroport quai billet valise
+passeport carte boussole hôtel camping tente plage montagne désert musée monument souvenir photo visite
+guide touriste route autoroute pont tunnel frontière douane escale départ arrivée croisière aventure safari
+bagage sac horaire
+
+[nature | 🌲 | Forêt et montagne]
+arbre chêne sapin hêtre bouleau érable feuille branche tronc racine écorce mousse fougère champignon gland buisson
+forêt bois clairière sentier rivière ruisseau cascade lac étang source montagne sommet vallée colline rocher
+grotte glacier volcan prairie fleur rose tulipe jonquille violette muguet coquelicot pétale abeille papillon
+fourmi coccinelle libellule escargot
+
+[meteo | ⛅ | Météo et saisons]
+soleil pluie neige vent orage éclair tonnerre nuage brume brouillard givre gel grêle averse tempête ouragan
+tornade cyclone rosée arc ciel chaleur froid canicule verglas flocon goutte flaque hiver printemps été automne
+saison degré parapluie mousson brise bise rafale déluge glace dégel climat bulletin
+redoux humidité foudre soirée aurore
+
+[espace | 🚀 | Dans l'espace]
+planète étoile soleil lune terre mars comète astéroïde météorite galaxie univers fusée navette satellite sonde
+capsule orbite cratère éclipse télescope astronaute cosmonaute station casque gravité vide silence nébuleuse
+rayon lumière espace ciel zénith astre anneau lancement mission robot radar antenne vaisseau
+hublot apesanteur soucoupe saturne
+
+[fete | 🎉 | Jour de fête]
+fête gâteau bougie cadeau ballon musique danse bal carnaval masque costume guirlande lampion confetti
+cotillon buffet champagne invité surprise ruban paquet jeu rire chanson orchestre toast banquet noce mariée
+noël sapin réveillon étrenne pétard artifice clown magicien manège foire bonbon farandole parade
+défilé fanfare serpentin carton
+
+[chateau | 🏰 | Rois et châteaux]
+roi reine prince princesse chevalier écuyer couronne trône sceptre épée bouclier armure casque lance arc flèche
+donjon tour rempart douve créneau cachot château palais dame page bouffon tournoi blason bannière cheval
+galop duel royaume duc comte baron marquis cour serf seigneur archer troubadour festin trésor
+carrosse forteresse conquête croisade
+
+[outils | 🔨 | Bricolage]
+marteau clou vis tournevis scie perceuse pince clé écrou boulon rabot lime mètre niveau équerre échelle truelle
+ciment brique planche bois métal colle pinceau peinture rouleau papier ponceuse pelle pioche râteau bêche
+brouette sécateur arrosoir hache tenaille corde ficelle seau établi atelier caisse outil visseuse maillet
+enduit burin fer étau
+
+[emotions | 😊 | Émotions]
+joie rire sourire bonheur amour tendresse amitié tristesse larme chagrin colère rage peur crainte frayeur
+surprise fierté honte jalousie envie espoir désir passion calme sérénité ennui stress doute regret remords
+courage confiance gaieté humour euphorie émotion soupir câlin bisou plaisir dégoût panique angoisse
+nostalgie audace pitié timidité
+
+[france | 🗼 | La France]
+coq béret baguette fromage vin croissant camembert roquefort brie bistrot terrasse café accordéon pétanque
+marinière drapeau bleu blanc rouge hymne franc république liberté égalité mairie village marché
+boulanger cathédrale château vignoble lavande cigale cidre crêpe gaulois tour métro musée parfum
+couture cuisine escargot champagne quiche
+
+[cinema | 🎬 | Cinéma et théâtre]
+film acteur actrice scène décor rideau écran caméra projecteur réplique scénario costume maquillage studio
+doublage montage affiche comédie drame tragédie western suspense rôle héros vedette figurant metteur public
+billet fauteuil salle générique festival palme oscar entracte coulisse loge théâtre pièce acte texte tournage
+cascade cascadeur clap bobine
+
+[ville | 🏙️ | En ville]
+rue avenue boulevard place trottoir carrefour feu passage pont parc jardin fontaine statue immeuble
+tour maison mairie église école hôpital gare métro bus tramway taxi vélo voiture parking magasin
+boutique marché épicerie boucherie librairie pharmacie café bistrot cinéma théâtre musée banque poste
+kiosque banc réverbère square quartier piéton
+
+[argent | 🪙 | Argent et crypto]
+franc pièce billet monnaie banque coffre trésor lingot bourse action dette crédit prêt impôt salaire prime
+pourboire tirelire caisse carte chèque compte dépense épargne budget profit fortune riche argent diamant
+jeton bloc chaîne mineur marché achat vente taux courbe hausse baisse placement échange clé
+crypto investir pactole magot
+
+[magie | 🧙 | Contes et magie]
+sorcière magicien fée lutin ogre dragon licorne géant nain elfe troll fantôme vampire momie monstre sirène
+baguette potion grimoire chaudron balai sortilège formule talisman amulette cristal miroir forêt château
+donjon princesse prince carrosse citrouille crapaud corbeau légende conte ombre grotte trésor lampe génie
+tapis cape loup mystère spectre

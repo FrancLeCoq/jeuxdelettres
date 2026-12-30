@@ -1,0 +1,61 @@
+# Words the games must NEVER ask for (they are still accepted if a player types them in Motus).
+# One word per space; "word*" drops everything starting that way; # = comment.
+# Then run: python3 Dictionnaires/tools/construire_dictionnaires.py
+
+# --- grammar words: nothing to guess
+have will just like more some also only then than very much even most each must same both such well here down
+once yeah okay plus none thus about there other after first right still never every where think being again
+around before always really almost either rather though enough maybe among under above below since until while
+himself another between through thought however already nothing anything something someone somebody everyone
+anyone anymore anyway somehow somewhat somewhere anywhere nowhere everybody whatever wherever therefore thereby
+hereby herein therein thereof herself without towards against across behind toward beyond except unless nobody
+hence forth indeed upon awhile ahead aside apart along inside neither nearby fully likely mostly mainly merely
+highly really simply fairly surely namely wholly moreover likewise meantime besides perhaps together actually
+anyhow till into onto kinda three seven eight least less
+
+# --- past forms, plurals and comparatives that WordNet lists as headwords
+made said gone came went took lost held left sent paid sold told kept felt done given taken known shown grown
+worn torn born fell drew driven broken frozen spoken chosen hidden stolen woven proven beaten fallen bitten
+forgotten thrown drawn blown flown sworn shaken undone unmade built spent bought brought caught taught sought
+fought meant heard found stood understood woke spoke wrote broke froze struck stuck sung swept slept dealt
+laid burnt lent learnt tried dried fried upset worse worst better best higher lower larger longer older elder
+eldest smaller bigger greater greatest longest closest fastest highest lowest latest earliest nearest dearest
+quickest stronger shorter closer faster cheaper easier nearer finer fewer slower quicker safer cheer sooner
+warmer hotter younger happier leader losses children women teeth feet mice geese wolves elves taxis sixties
+twenties swollen forbid mistaken drunk drunken written rung risen begun chosen ridden slain laden shaken
+won't wont cant drove flew grew knew threw rose risk
+
+# --- first names, brands, places and the like
+john jack mike nick jean josh rick brad troy sang hart ford duke dean jimmy bobby billy terry maria sally harry
+frank martin smith jordan maxim henry peter johnny randy jenny teddy penny patty wally paddy carol molly
+charlie robin homer mason taylor carter cooper nelson warren victor graham wright turner miller parker walker
+bailey potter tucker newton batman superman tanner jasper sawyer mercer madden pascal hector phoebe hogan
+drake kelly holly ruby belle dolly basil timothy freeman dickens thatcher chandler conner gregory heather
+napoleon veronica raymond napster google twitter facebook amazon android telegram titanic playboy yahoo
+china japan turkey turk manila madras jersey oxford canton morocco java welsh irish danish polish roman german
+guinea sierra shanghai somerset mecca soviet texas afghan swiss surrey ulster corona dale troy khan homer
+burgundy bourbon damascus lister hoover trump taylor avon barker cutler ottoman trinity stein gypsy lance
+mandarin highland midland pentagon austin boston jesse eden kappa sigma omega gamma beta anon info blah comp
+demo prof meme memo anti semi prep porter weaver brad finch hogan goddamn godfather catholic mustang
+
+# --- vulgar, sexual
+shit* fuck* cunt cock cocky dick dildo pussy porn* slut* whore bitch* bastard* ass asshole tits nipple* nude
+nudity naked sexy sexual* sexist sexism erotic erect erection orgasm* sperm semen penis penal anal anus vagina*
+vulva pelvic genital* uterus scrotum prostate piss* crap* damn* suck* screw screwing breast* bosom boob* booty
+butt horny kinky fetish* condom* hooker* pimp* rape* rapist incest* molest* topless lingerie stripper porous
+topless bondage seduce* seductive hustler intimate mistress paedo* pedo* virgin* bisexual lesbian* gay queer
+faggot* tranny douche* bullshit* fondle sensual playboy barenaked retard* foreplay cleavage bloke sodomy
+escort bimbo dyke ovarian fetal fetus bowel feces adultery affair vaginal testify fanny feeder hardcore
+
+# --- slurs, hard drugs, crude violence, topics that are no fun
+negro* nigger* nazi* fascis* racis* racial* racially genocide* suicid* slave* slavery terror* jihad* massacre
+abort* cancer tumor* leukemia dementia autism autistic bipolar diabet* aids asbestos cocaine heroin crack meth
+opium morphine cannabis overdose* drug drugs addict* junkie gang torture* hostage* murder* homicide* lynch
+execut* rapist corpse* stab gunshot shootout gore coffin cemetery funeral slaughter assault molester inmate
+pandemic plague epidemic hangover obese obesity handicap* cripple* lunatic insane insanity moron* idiot*
+stupid* dumb wench hag fatty bigot* killer kill bomber sniper assassin
+
+# --- religions and peoples: not something to guess
+jew* jewish muslim* islam* christian* hindu* rabbi mosque sharia sheikh protestant orthodox lutheran infidel
+messiah jesus christ crusade negroid oriental colored native indian arab*
+bomb dong dope coke yuan dell hulk chad hell strip bang bash dead grave torment hate jihad booze porno punk para pagan bribery

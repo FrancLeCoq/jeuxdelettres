@@ -1,0 +1,148 @@
+# Word Search themes (also used as ChickenHang clues).
+# [key | emoji | displayed title] then the words, 3 to 10 letters.
+# Themes can be added, removed or changed: keep at least 40 words each, of varied lengths.
+# Then run: python3 Dictionnaires/tools/construire_dictionnaires.py
+
+[farm | 🚜 | On the farm]
+rooster hen egg chick cow pig sheep lamb goat donkey horse mare foal duck goose turkey rabbit calf bull ram
+tractor barn stable hay straw wheat corn barley field harvest farmer shepherd well milk butter cheese plough
+fence trough silo pitchfork grain manure rake seed orchard pond coop piglet herd flock scarecrow
+
+[animals | 🦁 | Wild animals]
+lion tiger bear wolf fox lynx monkey gorilla elephant giraffe zebra rhino panda koala kangaroo crocodile snake
+lizard deer moose boar badger hedgehog squirrel beaver otter weasel bison buffalo gazelle antelope cheetah leopard
+panther hyena jackal cougar jaguar camel llama tortoise frog toad mole mouse rat elk reindeer hippo sloth raccoon
+
+[birds | 🦉 | Birds]
+eagle falcon owl crow raven magpie sparrow robin blackbird pigeon dove swallow stork heron swan duck goose peacock
+parrot parakeet canary toucan flamingo pelican seagull albatross ostrich vulture buzzard partridge pheasant lark
+finch cuckoo beak wing feather nest flight brood down penguin turkey hawk kite swift thrush wren jay puffin quail
+
+[sea | 🌊 | By the sea]
+wave beach sand shell crab shrimp lobster mussel oyster jellyfish dolphin whale shark seal octopus squid seaweed
+coral starfish lighthouse harbor pier boat ship yacht trawler sailor captain anchor sail oar net tide foam island
+reef lagoon cliff dune gull fisherman ocean storm horizon mermaid diver tuna sardine salmon surf pearl
+
+[kitchen | 🍳 | In the kitchen]
+saucepan pan pot knife fork spoon ladle whisk oven stove hob sink fridge apron recipe flour sugar salt pepper oil
+vinegar mustard butter garlic onion parsley thyme sauce soup stew roast grill plate bowl glass napkin towel sieve
+grater scales mixer blender toaster kettle broth spice cinnamon salad freezer mug jug teapot cutlery omelet
+
+[sweets | 🍰 | Sweet treats]
+chocolate caramel candy cake pie pancake waffle cookie brioche muffin donut brownie macaron meringue nougat toffee
+lollipop sorbet cream vanilla honey jam fritter custard mousse cupcake marzipan pudding jelly syrup sugar
+fudge almond hazelnut cocoa pastry biscuit tart crumble sundae trifle licorice icing sprinkle marmalade frosting
+
+[garden | 🍓 | Fruit and vegetables]
+apple pear peach apricot cherry strawberry raspberry grape melon plum banana pineapple mango kiwi orange lemon lime
+fig date carrot tomato lettuce radish turnip leek cabbage broccoli spinach zucchini eggplant cucumber pepper pumpkin
+squash onion garlic artichoke asparagus bean lentil fennel beetroot celery parsnip walnut chestnut rhubarb potato
+pea corn kale currant blueberry
+
+[home | 🏠 | At home]
+door window roof wall lounge kitchen bedroom attic cellar hallway stairs balcony terrace garden garage chimney
+fireplace lamp sofa armchair table chair sideboard wardrobe shelf dresser drawer mirror curtain carpet cushion bed
+pillow sheet duvet alarm clock vase candle key lock doorbell shutter ceiling floor faucet bathtub shower sink soap
+towel broom rug
+
+[body | 💪 | The body]
+head hair forehead eye eyebrow eyelash nose cheek ear mouth lip tooth tongue chin neck shoulder arm elbow wrist
+hand finger thumb nail palm chest back belly navel hip leg thigh knee calf ankle foot toe heel skin bone muscle
+heart lung liver stomach brain blood vein skull beard mustache
+
+[clothes | 👗 | Fashion]
+dress skirt pants shirt sweater jacket coat blazer cardigan suit tie scarf shawl glove mitten cap hat beret helmet
+sock shoe boot sandal sneaker heel belt button pocket collar sleeve hood shorts swimsuit pajamas robe tights apron
+jewel necklace ring bracelet watch glasses umbrella wool silk cotton velvet lace ribbon hem denim zipper
+
+[jobs | 👩‍🚒 | Jobs]
+baker butcher fireman policeman doctor nurse dentist lawyer judge mailman barber cook waiter builder plumber
+carpenter painter gardener farmer shepherd fisherman sailor driver actor singer dancer musician writer poet
+librarian florist jeweler tailor banker architect engineer mechanic welder salesman editor teacher chef cashier
+pilot vet surgeon referee janitor
+
+[sports | ⚽ | Sports and games]
+football rugby tennis basket handball swimming judo karate fencing boxing race marathon sprint jump dive sailing
+surfing ski skate hockey golf cycling climbing rowing team match goal ball racket net referee stadium track podium
+medal trophy champion victory defeat coach player chess checkers cards dice pawn pool darts yoga bowling cricket
+
+[music | 🎵 | Music]
+piano guitar violin flute trumpet drum harp saxophone clarinet accordion organ bass cymbal note melody rhythm
+chorus verse song concert orchestra choir solo opera jazz rock blues waltz tango rap record mike stage score scale
+chord bow string tempo baton singer trombone harmonica sonata fanfare ballad cello banjo tuba lyrics
+
+[school | 🎒 | At school]
+class pupil teacher board chalk notebook book pencil pen eraser ruler schoolbag compass scissors glue sheet page ink
+dictation math lecture lesson homework exercise grade report exam recess cafeteria office chair history geometry
+drawing poetry alphabet letter word sentence verb question answer diploma planner addition science crayon library
+desk
+
+[travel | ✈️ | Travel]
+plane train boat car bicycle motorbike bus truck subway tram rocket ferry taxi station airport platform ticket
+suitcase passport map compass hotel camping tent beach mountain desert museum monument souvenir photo tour guide
+tourist road highway bridge tunnel border customs stopover departure arrival cruise adventure safari luggage
+backpack timetable
+
+[nature | 🌲 | Forest and mountain]
+tree oak pine beech birch maple leaf branch trunk root bark moss fern mushroom acorn bush forest wood clearing path
+river stream waterfall lake pond spring mountain summit peak valley hill rock cave glacier volcano meadow flower
+rose tulip daffodil violet poppy petal bee butterfly ant ladybug dragonfly snail willow clover
+
+[weather | ⛅ | Weather and seasons]
+sun rain snow wind storm lightning thunder cloud mist fog frost ice hail sleet shower tempest hurricane tornado
+cyclone dew rainbow sky heat cold heatwave snowflake drop puddle winter spring summer autumn season degree umbrella
+monsoon breeze gust blizzard flood thaw climate forecast drought drizzle sunshine sunset dawn dusk snowman humidity
+
+[space | 🚀 | In space]
+planet star sun moon earth mars comet asteroid meteor galaxy universe rocket shuttle satellite probe capsule orbit
+crater eclipse telescope astronaut station helmet gravity vacuum silence nebula ray light space sky zenith ring
+launch mission robot radar antenna spaceship porthole saucer saturn venus jupiter alien cosmos rover pulsar quasar
+
+[party | 🎉 | Party time]
+birthday cake candle gift balloon music dance ball carnival mask costume garland lantern confetti streamer buffet
+champagne guest surprise ribbon game laughter song band toast banquet wedding bride christmas fireworks clown
+magician carousel fair candy parade float invite cheers host disco karaoke punch cracker firework
+
+[castle | 🏰 | Kings and castles]
+king queen prince princess knight squire crown throne scepter sword shield armor helmet lance bow arrow dungeon
+tower rampart moat palace lady page jester joust crest banner horse gallop duel kingdom duke count baron
+marquis court serf lord archer minstrel feast treasure carriage fortress conquest crusade castle drawbridge gate
+catapult crown
+
+[tools | 🔨 | Do it yourself]
+hammer nail screw saw drill pliers wrench nut bolt plane file ruler level ladder trowel cement brick board wood
+metal glue brush paint roller paper sander shovel pickaxe rake spade pruner hoe axe tongs rope string
+bucket workbench workshop toolbox mallet plaster chisel iron vise crowbar clamp sawdust tape
+
+[feelings | 😊 | Feelings]
+joy laughter smile happiness love affection friendship sadness tear sorrow anger rage fear worry fright surprise
+pride shame jealousy envy hope desire passion calm serenity boredom stress doubt regret remorse courage trust humor
+euphoria emotion sigh hug kiss pleasure disgust panic anguish nostalgia boldness pity shyness delight relief
+gratitude
+
+[france | 🗼 | France]
+rooster beret baguette cheese wine croissant brie bistro terrace coffee accordion flag blue white
+red anthem franc republic liberty equality village market baker cathedral castle vineyard lavender cicada cider
+crepe tower subway museum perfume fashion cuisine snail champagne quiche paris riviera chateau louvre gallic eclair
+mustard
+
+[movies | 🎬 | Movies and theater]
+film actor actress scene curtain screen camera projector line script costume makeup studio poster comedy drama
+tragedy western suspense role hero star extra director audience ticket seat theater credits festival award
+backstage box play act text stunt stuntman clapper reel popcorn sequel trailer producer thriller cartoon mime
+
+[city | 🏙️ | In town]
+street avenue boulevard square sidewalk crossroad light alley bridge park garden fountain statue building tower
+house church school hospital station subway bus tram taxi bicycle car parking store shop market grocery bakery
+bookstore pharmacy cafe theater museum bank kiosk bench lamppost library district walker traffic skyline suburb
+plaza
+
+[money | 🪙 | Money and crypto]
+franc coin bill currency bank safe treasure ingot stock share debt credit loan tax salary bonus tip register card
+check account expense savings budget profit fortune wealth gold silver diamond token block chain miner market
+purchase sale rate curve rise fall investor exchange key crypto wallet jackpot deposit cash trader
+
+[magic | 🧙 | Tales and magic]
+witch wizard fairy goblin ogre dragon unicorn giant dwarf elf troll ghost vampire mummy monster mermaid wand potion
+cauldron broom spell formula talisman amulet crystal mirror forest castle dungeon princess prince
+carriage pumpkin toad raven legend tale shadow cave treasure lamp genie carpet cape wolf mystery phantom beanstalk
