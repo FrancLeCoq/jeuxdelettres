@@ -1,0 +1,42 @@
+# Mots à ne JAMAIS faire deviner (ils restent acceptés si le joueur les propose à Motus).
+# Un mot par espace ; « mot* » exclut tout ce qui commence ainsi ; # = commentaire.
+# Après modification : python3 Dictionnaires/tools/construire_dictionnaires.py
+
+# --- petits mots grammaticaux : rien à deviner
+être plus tout bien même très trop déjà seul quoi tant loin tard puis tôt rien peu non oui moins aussi alors
+ainsi assez après enfin avant jamais encore plutôt autant depuis presque surtout parfois pourtant ailleurs
+toujours vraiment beaucoup pourquoi comment combien quand comme autre certes quasi ici jadis jusque sinon
+lorsque puisque tandis quelque aucun plusieurs chaque tel quel cent mille huit neuf sept cinq onze douze
+treize quinze seize vingt trente autour dedans dehors dessus dessous dès hors sauf parmi malgré selon sous
+soit lors près pour contre devant pendant environ envers voire guère quoique cela celle celui autres
+ledit ladite moindre certain mais none lest sert outre passé donc
+
+# --- vulgaire, sexuel
+pute* putain* pétasse salop* salaud* connard* connasse* conne connerie* couill* merd* emmerd* démerd* chier chiant
+chiotte enfoiré* bordel* bite nique* sexe* sexuel* sexy viol violer violeur* anus anal fion zizi coït porno*
+pénis vagin verge gland baise baiser jouir orgasme érection sperme érot* nichon téton mamelon branler bander
+string capote catin partou* tapette lesbien travesti* libido libertin obscène obsédé pervers* tripoter inceste*
+orgie gicler amante déconner bandant garce chiure étron pisse* foutre foutu foutaise enculé* gueuler libertine
+levrette fessée tapin pubis puter gerber vierge déshabillé allaiter nudité
+
+# --- insultes, drogue dure, violence crue, sujets qui n'amusent personne
+nègre* bâtard* mongol* nabot débile* infirme* racaille obèse boche rital youpin* beauf gogo crétin* clodo
+nazi* fascis* racis* duce génocide* attentat* suicid* pédo* esclave* avort* fœtus cancer tumeur choléra lépreux
+cocaïne héroïne drogu* seringue overdose morphine crack coke came dope dealer dopage opium
+torture* torturer égorger mutil* tuerie étrangler exécuter décapiter agonie infanticide
+
+# --- religions et origines : pas matière à deviner
+juif* arabe* musulman* islam* chrétien* hindou* hébreu* gitan* indigène* maure africain* algérien* tzigane
+jésus christ
+
+# --- prénoms, lieux, sigles et anglais que Lexique range parmi les noms
+jules louis robert julien richard jacques benoît joseph pascal maxime charles virginie napoléon baptiste jenny lise
+fritz oscar césar gloria benjamin laurent jack mark auguste germain paddy
+canada japon chine boston inde landau berne vichy damas pékin havre crimée bordeaux sierra
+that must beat tell more drive glass green black stand round river trust stick penny gent miss lord lady sire
+smoking shooter living people user pers heur reis haro magnum yankee short
+
+# --- anglais pur que Lexique a croisé dans des dialogues : introuvable pour un joueur français
+about drink gave once goal home building look noise nurse lift full slow self drop speaker land mess catch bath dancing axis
+yard shoot kick favorite lover singer show legs open infant plane brick choir baby live tune nope exit pope rider spider bush gaze
+hart tanner fade carter piper draper lester blair ante girl trip seller rush groom ranch shah

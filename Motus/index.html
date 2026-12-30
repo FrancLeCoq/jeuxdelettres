@@ -4,1220 +4,280 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>MOTUS — Le Coq Francis</title>
+<title>Motus — Le Coq Francis</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="../Dictionnaires/dict_fr.js"></script>
-<script src="../Dictionnaires/dict_en.js"></script>
+<link rel="stylesheet" href="../Commun/jeu.css?v=1">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka+One&display=swap');
+:root{--fond:#0c1748;--barre:#17308f;--accent:#2457e6;--place:#23a559;--place-2:#15753c;--mal:#ffc83d;--case:#1d3796;--absent:#101d52}
 
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-:root{
-  --bg1:#0d0520; --bg2:#1a0840;
-  --gold:#FFD700; --purple:#c084fc; --purple-d:#6d28d9;
-  --green:#16a34a; --green-l:#a3e635;
-  --orange:#d97706; --orange-l:#fcd34d;
-  --cyan:#0ea5e9;
-  --txt:#fff; --muted:#c9aaee;
-  /* Motus tile states */
-  --tile-empty:#2a1052;
-  --tile-border:rgba(120,70,190,0.55);
-  --tile-active:rgba(14,165,233,0.9);
-  --good:#22c55e;          /* vert clair: bien placé */
-  --good-l:#4ade80;
-  --present:#f5c518;       /* jaune: présent mal placé */
-  --present-txt:#dc2626;   /* lettre rouge */
-  --absent:#6d28d9;        /* violet: absente */
-  --absent-d:#4c1d95;      /* violet foncé clavier */
-}
-html,body{height:100%}
-body{
-  background:linear-gradient(160deg,var(--bg1),var(--bg2));
-  background-attachment:fixed;
-  font-family:'Fredoka One',cursive;
-  color:var(--txt);
-  min-height:100vh;
-  display:flex; flex-direction:column; align-items:center;
-  padding:14px 14px calc(14px + env(safe-area-inset-bottom));
-  overflow-x:hidden;
-}
-body::before{
-  content:''; position:fixed; top:-120px; left:50%; transform:translateX(-50%);
-  width:380px; height:380px; border-radius:50%;
-  background:radial-gradient(circle,rgba(120,40,200,0.35),transparent 70%);
-  pointer-events:none; z-index:0;
-}
-.app{width:100%; max-width:440px; position:relative; z-index:1; display:flex; flex-direction:column; align-items:center}
+/* ---- le plateau télé : projecteurs et étoiles ---- */
+#decor{background:radial-gradient(120% 70% at 50% -8%,#3f6cf0 0,#2243b4 34%,#13257a 66%,#0a1342 100%)}
+#decor .faisceau{top:-12%;left:50%;width:46vmax;height:120%;margin-left:-23vmax;transform-origin:50% 0;background:linear-gradient(#fff,transparent 78%);clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);opacity:.11;animation:balaye 9s ease-in-out infinite alternate}
+#decor .faisceau:nth-child(2){animation-duration:12s;animation-delay:-5s;opacity:.09;background:linear-gradient(#ff8b7d,transparent 78%)}
+#decor .faisceau:nth-child(3){animation-duration:10.5s;animation-delay:-3s;opacity:.12;background:linear-gradient(#ffe08a,transparent 78%)}
+@keyframes balaye{from{transform:rotate(-34deg)}to{transform:rotate(34deg)}}
+#decor .points{inset:0;background-image:radial-gradient(#fff 1.1px,transparent 1.6px),radial-gradient(#ffe08a 1px,transparent 1.5px);background-size:74px 74px,118px 118px;background-position:0 0,31px 44px;opacity:.22;-webkit-mask:linear-gradient(#000,transparent 60%);mask:linear-gradient(#000,transparent 60%)}
 
-/* HEADER */
-.brand{display:flex; flex-direction:column; align-items:center; margin-bottom:14px; margin-top:4px}
-.brand img{width:96px; height:96px; object-fit:contain; filter:drop-shadow(0 6px 18px rgba(0,0,0,0.6)); animation:bob 3.2s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
-.brand h1{font-family:'Bangers',cursive; font-size:42px; letter-spacing:5px; color:var(--gold); text-shadow:0 0 22px rgba(255,215,0,0.55),0 3px 0 rgba(0,0,0,0.35); margin-top:2px; line-height:1}
-.brand .tagline{font-size:11px; color:var(--muted); letter-spacing:1px; margin-top:3px}
+/* ---- titre : cinq cases du jeu ---- */
+#logo{display:flex;justify-content:center;gap:7px}
+#logo span{width:clamp(50px,15.500vw,66px);aspect-ratio:1;border-radius:14px;display:grid;place-items:center;font-size:clamp(35px,11vw,48px);color:#fff;position:relative;background:var(--place);box-shadow:inset 0 -5px 0 var(--place-2),0 6px 14px rgba(0,0,0,.3);animation:retourne .55s both;animation-delay:calc(var(--i)*.14s + .15s)}
+#logo .mal{background:var(--case);box-shadow:inset 0 -5px 0 #122569,0 6px 14px rgba(0,0,0,.3);color:var(--encre)}
+#logo .mal::before,.case.mal::before{content:'';position:absolute;inset:9%;border-radius:50%;background:var(--mal)}
+#logo .mal b,.case b{position:relative;font-weight:400}
+@keyframes retourne{from{transform:perspective(400px) rotateX(-90deg);opacity:0}}
+.heros::before{content:'';position:absolute;left:50%;bottom:-2px;width:min(84%,320px);height:44px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#5b86ff,#2447c4 62%,#152c86);box-shadow:0 10px 0 #0e1f63,0 14px 26px rgba(0,0,0,.4),0 0 0 3px #ffc83d}
+.heros .francis-toile{height:calc(100% - 12px)}
+#menu .boutons{margin-top:28px}
 
-.card{width:100%; background:linear-gradient(145deg,rgba(13,5,32,0.95),rgba(30,10,65,0.95)); border:2px solid rgba(180,100,255,0.30); border-radius:24px; padding:22px 18px; box-shadow:0 0 50px rgba(120,40,200,0.35)}
-
-/* fullscreen in game */
-body.playing{padding:0; justify-content:flex-start}
-body.playing .brand{display:none}
-body.playing .app{max-width:480px}
-body.playing #screenGame.card{border:none; border-radius:0; box-shadow:none; background:transparent; padding:10px 10px calc(14px + env(safe-area-inset-bottom)); min-height:100vh; display:flex; flex-direction:column}
-
-/* Buttons */
-.menu-btn{width:100%; padding:18px; border:none; border-radius:16px; font-family:'Bangers',cursive; font-size:22px; letter-spacing:2px; color:#fff; cursor:pointer; margin-bottom:14px; display:flex; align-items:center; justify-content:center; gap:12px; touch-action:manipulation; transition:transform .12s,box-shadow .12s,opacity .12s; position:relative; overflow:hidden}
-.menu-btn:active{transform:scale(0.97)}
-.menu-btn .ico{font-size:24px; line-height:1}
-.menu-btn .lock{position:absolute; right:14px; display:flex; align-items:center; justify-content:center}
-.menu-btn .lock svg{width:22px; height:22px; display:block}
-.lvl-btn .lk svg{width:20px; height:20px; display:block}
-#btnComp{padding-right:44px; font-size:21px}
-#btnWallet{padding-right:44px; padding-top:12px; padding-bottom:12px; font-size:18px}
-.wallet-text{display:flex; flex-direction:column; align-items:center; line-height:1.1}
-.wallet-sub{font-family:'Fredoka One',cursive; font-size:10px; letter-spacing:0.5px; margin-top:3px; opacity:.95}
-.wallet-sub.ok{color:#bbf7d0}
-.wallet-sub.warn{color:#fde68a}
-.btn-comp-green{background:linear-gradient(135deg,#16a34a,#15803d); box-shadow:0 5px 22px rgba(22,163,74,0.45)}
-.btn-comp-orange{background:linear-gradient(135deg,#d97706,#b45309); box-shadow:0 5px 22px rgba(217,119,6,0.40)}
-.btn-unique{background:linear-gradient(135deg,#16a34a,#15803d); box-shadow:0 5px 22px rgba(22,163,74,0.45)}
-.btn-wallet{background:linear-gradient(135deg,#0ea5e9,#0284c7); box-shadow:0 5px 22px rgba(14,165,233,0.45)}
-.btn-purple{background:linear-gradient(135deg,#7c3aed,#5b21b6); box-shadow:0 5px 22px rgba(124,58,237,0.45)}
-.btn-neutral{background:rgba(109,40,217,0.25); border:1px solid rgba(168,85,247,0.4); box-shadow:none}
-
-.lang-row{display:flex; justify-content:center; gap:14px; margin-top:6px}
-.flag-btn{width:66px; height:46px; border-radius:12px; cursor:pointer; border:2px solid rgba(168,85,247,0.4); background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; touch-action:manipulation; transition:transform .12s,border-color .12s; overflow:hidden}
-.flag-btn:active{transform:scale(0.92)}
-.flag-btn.active{border-color:var(--gold); box-shadow:0 0 18px rgba(255,215,0,0.45)}
-.flag-btn svg{width:48px; height:32px; border-radius:4px; display:block}
-
-.back-btn{display:flex; align-items:center; gap:6px; width:100%; background:rgba(109,40,217,0.2); border:1px solid rgba(168,85,247,0.4); color:#a78bfa; font-size:14px; font-family:'Fredoka One',cursive; cursor:pointer; margin-bottom:16px; padding:9px 14px; border-radius:10px; touch-action:manipulation; transition:opacity .12s,transform .12s}
-.back-btn:active{opacity:.7; transform:scale(0.98)}
-.back-btn::before{content:'\2190'; font-size:18px; font-weight:bold}
-
-.sec-title{font-family:'Bangers',cursive; font-size:24px; letter-spacing:2px; color:var(--purple); text-align:center; margin-bottom:14px}
-.sec-sub{font-size:11px; color:var(--muted); text-align:center; margin-top:-8px; margin-bottom:16px; line-height:1.5}
-
-.scores-box{margin-top:6px; background:rgba(255,255,255,0.04); border:1px solid rgba(168,85,247,0.25); border-radius:14px; padding:14px}
-.scores-box .sh{font-family:'Bangers',cursive; letter-spacing:1px; color:var(--gold); font-size:16px; margin-bottom:10px; text-align:center}
-.score-row{display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border-radius:10px; margin-bottom:6px; font-size:13px; background:rgba(255,255,255,0.03)}
-.score-row .rank{font-family:'Bangers',cursive; font-size:18px; width:26px}
-.score-row.r1 .rank{color:#FFD700}.score-row.r2 .rank{color:#d1d5db}.score-row.r3 .rank{color:#cd7f32}
-.score-row .val{font-family:'Bangers',cursive; letter-spacing:1px; color:var(--green-l); font-size:16px}
-.score-row .meta{font-size:10px; color:var(--muted)}
-.no-scores{text-align:center; color:var(--muted); font-size:12px; padding:8px}
-
-/* GAME */
-.game-top{display:flex; align-items:center; width:100%; margin-bottom:10px; gap:8px}
-.game-top .lvl-badge{font-family:'Bangers',cursive; letter-spacing:1px; font-size:16px; color:var(--gold); flex:1; text-align:left}
-.game-top .pad-coq{margin-right:-4px}
-.hud{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:100%; margin-bottom:12px}
-.hud .chip{background:rgba(255,255,255,0.06); border:1px solid rgba(168,85,247,0.3); border-radius:12px; padding:6px 12px; font-size:13px; display:flex; align-items:center; gap:6px}
-.hud .chip .lab{font-size:9px; color:var(--muted); letter-spacing:.5px}
-.hud .chip .num{font-family:'Bangers',cursive; font-size:17px; letter-spacing:1px}
-.chip.lives .num{color:#fca5a5}
-.chip.score .num{color:var(--green-l)}
-.chip.time .num{color:var(--cyan)}
-.chip.tries .num{color:var(--orange-l)}
-
-/* Motus board */
-.board-wrap{width:100%; display:flex; justify-content:center; flex:1; align-items:flex-start}
-.mboard{display:grid; gap:6px; width:100%; margin:0 auto}
-.mrow{display:grid; gap:6px}
-.tile{
-  aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;
-  font-family:'Bangers',cursive; font-size:clamp(22px,7vw,40px); letter-spacing:1px;
-  background:var(--tile-empty); border:2px solid var(--tile-border); border-radius:10px;
-  color:#fff; text-transform:uppercase; transition:transform .15s; position:relative;
-}
-.tile.hint{background:var(--absent); border-color:var(--absent-d); color:#fff; opacity:.92}
-.tile.filled{border-color:rgba(168,85,247,0.85)}
-.tile.cur{border-color:var(--tile-active)!important; box-shadow:0 0 14px rgba(14,165,233,0.6)}
-.tile.good{background:var(--good); border-color:var(--good-l); color:#fff; box-shadow:0 0 16px rgba(34,197,94,0.6)}
-.tile.present{background:var(--present); border-color:#eab308; color:var(--present-txt)}
-.tile.absent{background:var(--absent); border-color:var(--absent-d); color:#fff; opacity:.92}
-.tile.pop{animation:tpop .18s ease-out}
-@keyframes tpop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
-.tile.flip{animation:tflip .5s ease forwards}
-@keyframes tflip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
-.tile.shake{animation:rowshake .4s}
-@keyframes rowshake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-
-/* AZERTY keyboard */
-.kbd{width:100%; max-width:480px; margin:14px auto 0; display:flex; flex-direction:column; gap:6px}
-.krow{display:flex; gap:5px; justify-content:center}
-.key{
-  flex:1; min-width:0; height:48px; border-radius:9px; border:1.5px solid rgba(168,85,247,0.4);
-  background:linear-gradient(135deg,rgba(124,58,237,0.4),rgba(91,33,182,0.4)); color:#fff;
-  font-family:'Bangers',cursive; font-size:18px; letter-spacing:.5px; cursor:pointer;
-  display:flex; align-items:center; justify-content:center; touch-action:manipulation;
-  transition:transform .08s,background .1s; padding:0;
-}
-.key:active{transform:scale(0.9)}
-.key.wide{flex:1.6; font-size:13px}
-.key.enter{background:var(--good); border-color:var(--good-l); color:#fff; box-shadow:0 0 12px rgba(34,197,94,0.5); font-size:18px}
-.key.good{background:var(--good); border-color:var(--good-l)}
-.key.present{background:var(--present); border-color:#eab308; color:var(--present-txt)}
-.key.absent{background:var(--absent-d); border-color:#3b0764; color:#9d7bd8; opacity:.85}
-
-/* level list */
-.lvl-btn{width:100%; padding:16px; border:none; border-radius:14px; margin-bottom:11px; font-family:'Bangers',cursive; font-size:19px; letter-spacing:2px; color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:space-between; touch-action:manipulation; transition:transform .1s; position:relative}
-.lvl-btn:active{transform:scale(0.97)}
-.lvl-btn .ll{display:flex; align-items:center; gap:10px}
-.lvl-btn .lcol{display:flex; flex-direction:column; align-items:flex-start; gap:3px}
-.lvl-btn .best{font-family:'Fredoka One',cursive; font-size:11px; letter-spacing:.5px; color:#ffe9a8; display:flex; align-items:center; gap:4px}
-.lvl-btn .stars{font-size:13px; letter-spacing:1px}
-.lvl-btn.unlocked{background:linear-gradient(135deg,#16a34a,#15803d); box-shadow:0 4px 18px rgba(22,163,74,0.4)}
-.lvl-btn.lockedb{background:linear-gradient(135deg,#d97706,#b45309); box-shadow:0 4px 18px rgba(217,119,6,0.35)}
-.lvl-btn .lk{font-size:18px}
-
-/* floating coq next to keyboard */
-.coq-bar{display:none}
-.pad-coq{position:relative; display:flex; align-items:center; justify-content:center; cursor:pointer; touch-action:manipulation; width:58px; height:58px; overflow:visible; flex-shrink:0}
-.pad-coq img{width:auto; height:100%; max-width:100%; object-fit:contain; filter:drop-shadow(0 3px 8px rgba(0,0,0,0.6)); animation:bob 3.6s ease-in-out infinite; pointer-events:none}
-.pad-coq img.coq-press{animation:coqPress .35s ease-out}
-@keyframes coqPress{0%{transform:scale(1)}35%{transform:scale(0.82) rotate(-4deg)}70%{transform:scale(1.08) rotate(3deg)}100%{transform:scale(1)}}
-.pad-coq .hearts{position:absolute; inset:0; pointer-events:none; overflow:visible}
-.pad-coq .heart{position:absolute; bottom:30%; transform:translateX(-50%); opacity:0; animation:heartFly 1.4s ease-out forwards}
-@keyframes heartFly{0%{opacity:0; transform:translate(-50%,0) scale(.4)}15%{opacity:1; transform:translate(-50%,-8px) scale(1)}100%{opacity:0; transform:translate(-50%,-70px) scale(1.1)}}
-
-/* OVERLAYS */
-.overlay{position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(5,2,15,0.82); backdrop-filter:blur(6px)}
-.overlay.show{display:flex; animation:fadein .25s}
-@keyframes fadein{from{opacity:0}to{opacity:1}}
-.modal{width:100%; max-width:340px; text-align:center; background:linear-gradient(145deg,rgba(13,5,32,0.98),rgba(30,10,65,0.98)); border:2px solid rgba(180,100,255,0.4); border-radius:24px; padding:26px 22px; box-shadow:0 0 60px rgba(120,40,200,0.5); animation:pop .3s cubic-bezier(.2,1.4,.5,1)}
-@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
-.modal img{width:120px; height:120px; object-fit:contain; margin-bottom:10px; filter:drop-shadow(0 6px 16px rgba(0,0,0,0.6))}
-.modal h2{font-family:'Bangers',cursive; font-size:30px; letter-spacing:2px; margin-bottom:8px}
-.modal h2.win{color:var(--green-l); text-shadow:0 0 20px rgba(163,230,53,0.5)}
-.modal h2.lose{color:#fca5a5; text-shadow:0 0 20px rgba(239,68,68,0.4)}
-.modal h2.locked{color:var(--orange-l)}
-.modal p{font-size:13px; color:var(--muted); line-height:1.7; margin-bottom:18px}
-.modal p b{color:var(--gold)}
-.modal .reveal-word{font-family:'Bangers',cursive; font-size:24px; letter-spacing:3px; color:var(--good-l); margin:4px 0 12px}
-.modal .modal-score{font-family:'Bangers',cursive; font-size:26px; color:var(--green-l); margin:6px 0 14px; letter-spacing:1px}
-
-.life-flash{position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; pointer-events:none}
-.life-flash.show{display:flex}
-.life-flash img{width:160px; height:160px; object-fit:contain; animation:lifepop .9s ease-out forwards; filter:drop-shadow(0 6px 16px rgba(0,0,0,0.6))}
-@keyframes lifepop{0%{transform:scale(.3) translateY(40px);opacity:0}25%{transform:scale(1.1) translateY(0);opacity:1}70%{transform:scale(1) translateY(0);opacity:1}100%{transform:scale(.9) translateY(-30px);opacity:0}}
-.life-flash .lf-txt{position:absolute; bottom:30%; font-family:'Bangers',cursive; font-size:28px; color:#fca5a5; letter-spacing:2px; text-shadow:0 0 20px rgba(239,68,68,0.6); animation:lifepop .9s ease-out forwards}
-
-.toast{position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(20px); background:rgba(217,119,6,0.95); color:#fff; padding:12px 18px; border-radius:14px; font-size:13px; z-index:70; opacity:0; transition:opacity .25s,transform .25s; max-width:90%; text-align:center; box-shadow:0 6px 24px rgba(0,0,0,0.5); pointer-events:none}
-.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
-.hidden{display:none!important}
+/* ---- plateau ---- */
+.cadre{position:relative;align-self:center;padding:15px;border-radius:24px;background:linear-gradient(#ffd866,#d99a12);box-shadow:0 7px 0 #8f5f02,0 16px 26px rgba(0,0,0,.4);flex:none}
+.cadre::before{content:'';position:absolute;inset:11px;border-radius:16px;background:#0b1540;box-shadow:inset 0 3px 10px #000}
+.ampoules{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ampoules rect{fill:none;stroke:#fff6cf;stroke-width:6;stroke-linecap:round;stroke-dasharray:0 2;animation:clignote 1.1s steps(1) infinite}
+.ampoules .b{stroke-dashoffset:1;animation-delay:-.55s}
+@keyframes clignote{50%{stroke:#a9700a}}
+.fete .ampoules rect{animation-duration:.26s}.fete .ampoules .b{animation-delay:-.13s}
+#grille{position:relative;display:grid;gap:var(--g,5px);padding:4px}
+.case{position:relative;width:var(--t);height:var(--t);border-radius:22%;display:grid;place-items:center;font:400 calc(var(--t)*.64)/1 Lilita;color:#fff;background:#16266e;transition:box-shadow .15s}
+.active .case,.jouee .case{background:var(--case);box-shadow:inset 0 -3px 0 #132668}
+.active .case{cursor:pointer}
+.case.connue{color:#8fe0ae}
+.case.offerte{color:#ffd866}
+.active .case.curseur{box-shadow:0 0 0 3px var(--or),inset 0 -3px 0 #132668}
+.jouee .case.bon{background:var(--place);box-shadow:inset 0 -4px 0 var(--place-2);color:#fff}
+.jouee .case.mal{color:var(--encre)}
+.jouee .case.non{background:var(--absent);box-shadow:none;color:#93a2dd}
+.future .case b{display:none}
+.zone{justify-content:space-between;gap:8px}
+.touche.bon{background:var(--place);color:#fff}.touche.mal{background:var(--mal)}.touche.non{background:#1b2a6d;color:#7f8dc9;box-shadow:none}
+.touche.valider{background:var(--corail);color:#fff}
+.bilan .solution{background:var(--place)}
+.bilan.perdu .solution{background:var(--encre)}
+@media(max-height:610px){.cadre{padding:12px}.cadre::before{inset:9px}}
 </style>
 </head>
 <body>
-<div class="app">
-
-  <!-- BRAND HEADER -->
-  <div class="brand">
-    <img alt="Francis" id="brandImg">
-    <h1>MOTUS</h1>
-    <div class="tagline" id="tagline">LE COQ FRANCIS</div>
-  </div>
-
-  <!-- MENU -->
-  <div class="card" id="screenMenu">
-    <button class="menu-btn btn-unique" onclick="show('screenUnique')">
-      <span class="ico">🎯</span><span id="lblUnique">GRILLE LIBRE</span>
-    </button>
-    <button class="menu-btn btn-comp-orange" id="btnComp" onclick="openCompetition()">
-      <span class="ico">🏆</span><span id="lblComp">COMPÉTITION</span>
-      <span class="lock" id="compLock"></span>
-    </button>
-    <button class="menu-btn btn-wallet" id="btnWallet" onclick="goConnectWallet()">
-      <span class="ico">👛</span>
-      <span class="wallet-text"><span id="lblWallet">CONNECT WALLET</span><span class="wallet-sub" id="walletSub"></span></span>
-      <span class="lock" id="walletLock"></span>
-    </button>
-    <div class="lang-row">
-      <button class="flag-btn" id="flagFR" onclick="setLang('fr')" aria-label="Français">
-        <svg viewBox="0 0 3 2"><rect width="1" height="2" x="0" fill="#0055A4"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#EF4135"/></svg>
-      </button>
-      <button class="flag-btn" id="flagEN" onclick="setLang('en')" aria-label="English">
-        <svg viewBox="0 0 60 30"><clipPath id="ukc"><rect width="60" height="30"/></clipPath><g clip-path="url(#ukc)"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 30,30M0,15 60,15" stroke="#fff" stroke-width="10"/><path d="M30,0 30,30M0,15 60,15" stroke="#C8102E" stroke-width="6"/></g></svg>
-      </button>
-    </div>
-  </div>
-
-  <!-- COMPETITION SUBMENU -->
-  <div class="card hidden" id="screenComp">
-    <button class="back-btn" id="backComp1" onclick="show('screenMenu')">Retour</button>
-    <div class="sec-title">🏆 <span id="compTitle">COMPÉTITION</span></div>
-    <div class="sec-sub" id="compSub">Gravis les échelons et gagne des $FRANC virtuels !</div>
-    <button class="menu-btn btn-comp-green" id="btnResume" onclick="resumeCompetition()" style="display:none">
-      <span class="ico">▶️</span><span id="lblResume">REPRENDRE</span>
-    </button>
-    <button class="menu-btn btn-purple" onclick="newCompetition()">
-      <span class="ico">🆕</span><span id="lblNew">NOUVELLE PARTIE</span>
-    </button>
-    <div class="scores-box">
-      <div class="sh" id="lblBest">🏅 TOP 3 SCORES</div>
-      <div id="scoresList"></div>
-    </div>
-  </div>
-
-  <!-- FREE GRID LEVELS -->
-  <div class="card hidden" id="screenUnique">
-    <button class="back-btn" id="backUnique" onclick="show('screenMenu')">Retour</button>
-    <div class="sec-title">🎯 <span id="uniqueTitle">GRILLE LIBRE</span></div>
-    <div class="sec-sub" id="uniqueSub">Choisis ta difficulté</div>
-    <div id="levelList"></div>
-  </div>
-
-  <!-- GAME -->
-  <div class="card hidden" id="screenGame">
-    <div class="game-top">
-      <button class="back-btn" id="backGame" style="margin-bottom:0;width:auto;padding:8px 12px" onclick="quitGame()">Menu</button>
-      <span class="lvl-badge" id="gameLvl"></span>
-      <div class="pad-coq" id="padCoq" onclick="tapCoq()">
-        <img id="miniPilote" alt="Francis"><span class="hearts" id="coqHearts"></span>
-      </div>
-    </div>
-    <div class="hud" id="hud"></div>
-    <div class="board-wrap"><div class="mboard" id="board"></div></div>
-    <div class="kbd" id="kbd"></div>
-  </div>
-
-</div>
-
-<!-- Overlays -->
-<div class="overlay" id="modalOverlay">
-  <div class="modal">
-    <img id="modalImg" alt="">
-    <h2 id="modalTitle"></h2>
-    <div class="reveal-word hidden" id="modalWord"></div>
-    <div class="modal-score hidden" id="modalScore"></div>
-    <p id="modalText"></p>
-    <button class="menu-btn btn-purple" style="margin-bottom:8px" id="modalBtn1" onclick="modalAction1()"></button>
-    <button class="menu-btn btn-neutral" id="modalBtn2" onclick="modalAction2()"></button>
-  </div>
-</div>
-
-<div class="life-flash" id="lifeFlash">
-  <img id="lifeImg" alt="">
-  <div class="lf-txt" id="lifeTxt">-1 ❤️</div>
-</div>
-
-<div class="toast" id="toast"></div>
-
+<script src="../Dictionnaires/dict_fr.js?v=2"></script>
+<script src="../Dictionnaires/dict_en.js?v=2"></script>
+<script src="../Commun/mots.js?v=2"></script>
+<script src="../Commun/francis.js?v=1"></script>
+<script src="../Commun/jeu.js?v=1"></script>
 <script>
-const IMG = {
-  coq_pilote:    "../Visuels/coq_pilote.png",
-  coq_coeur:     "../Visuels/coq_coeur.png",
-  coq_triste:    "../Visuels/coq_triste.png",
-  coq_stupefait: "../Visuels/coq_stupefait.png"
-};
-/* Dictionnaire charge depuis ../Dictionnaires/dict_fr.js & dict_en.js (voir loader plus bas) */;
-/* =====================================================================
-   LE COQ FRANCIS — MOTUS
-   ===================================================================== */
-const WALLET_PAGE = 'https://franclecoq.github.io/Wallet/connect-wallet.html';
-const BACKEND     = 'https://mubqtnqulpyehkgubhnh.supabase.co/functions/v1';
-const COMP_LIVES  = 3;
-const tg = window.Telegram?.WebApp;
+const { t, I, $ } = Jeu;
+const RECOMPENSE = 200, BONUS_LIGNE = 25, PRIX_INDICE = 200;
+const NIVEAUX = [
+  { len: 4, tries: 6, dosage: [3, 1, 0], libre: true },
+  { len: 5, tries: 6, dosage: [2, 2, 0] },
+  { len: 6, tries: 6, dosage: [2, 2, 1] },
+  { len: 7, tries: 6, dosage: [2, 2, 1] },
+  { len: 8, tries: 6, dosage: [2, 2, 1] },
+];
+const CLAVIERS = { fr: ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'], en: ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'] };
+const pastille = (c, l) => `<svg viewBox="0 0 30 30"><rect width="30" height="30" rx="7" fill="${c === 'bon' ? '#23a559' : c === 'mal' ? '#1d3796' : '#101d52'}"/>${c === 'mal' ? '<circle cx="15" cy="15" r="12.500" fill="#ffc83d"/>' : ''}<text x="15" y="22" text-anchor="middle" font-family="Lilita" font-size="19" fill="${c === 'mal' ? '#16213f' : c === 'bon' ? '#fff' : '#93a2dd'}">${l}</text></svg>`;
 
-/* ---------- i18n ---------- */
-const I18N = {
-  fr:{
-    tagline:'LE COQ FRANCIS', comp:'COMPÉTITION', unique:'GRILLE LIBRE', wallet:'CONNECT WALLET',
-    compTitle:'COMPÉTITION', compSub:'Enchaîne les mots et gagne des $FRANC virtuels !',
-    resume:'REPRENDRE', neww:'NOUVELLE PARTIE', best:'🏅 TOP 3 SCORES',
-    uniqueTitle:'GRILLE LIBRE', uniqueSub:'Choisis ta difficulté',
-    menu:'Menu', retour:'Retour',
-    lives:'VIES', score:'SCORE', time:'TEMPS', tries:'ESSAIS', level:'NIVEAU',
-    noScores:'Aucun score pour le moment.\nJoue pour entrer dans le TOP 3 !',
-    lvl:['Facile','Moyen','Dur'], lvlInfo:['4 lettres','5 lettres','6 lettres'],
-    lockedTitle:'RÉSERVÉ AUX HOLDERS',
-    lockedComp:'Le mode <b>Compétition</b> est réservé aux détenteurs de <b>$FRANC</b> (ou achat d\'étoile).<br>Connecte ton wallet pour débloquer !',
-    lockedLvl:'Ce niveau est réservé aux détenteurs de <b>$FRANC</b> (ou achat d\'étoile).<br>Connecte ton wallet pour le débloquer !',
-    btnConnect:'👛 Connecter le wallet', btnClose:'Fermer',
-    bravo:'BRAVO !', winText:'Cocorico ! Tu as trouvé le mot !',
-    gameOver:'GAME OVER', gameOverText:'Plus de vies ! Mais quel parcours, champion !',
-    loseTextU:'Raté ! Le mot était :',
-    theWordWas:'Le mot était :',
-    nextWord:'Mot suivant', replay:'Rejouer', backMenu:'Retour au menu', toMenu:'Menu',
-    notFull:'⚠️ Complète le mot avant de valider',
-    notInList:'❌ Mot inconnu — ligne perdue !',
-    walletFranc:'✅ <b>$FRANC détecté !</b>', walletNo:'⚠️ Wallet connecté — aucun $FRANC',
-    confirmQuit:'Quitter la partie ? La progression sera sauvegardée.',
-    wConnected:'✅ Connecté', wNoFranc:'⚠️ Connecté — aucun $FRANC', wNotConnected:'Non connecté',
-    newScore:'🎉 Score sauvegardé', francWon:'$FRANC virtuels gagnés',
-    firstLetter:'La 1ʳᵉ lettre est offerte !',
-    bestTime:'Meilleur temps', newBest:'🏅 Nouveau meilleur temps !'
+const TEXTES = {
+  fr: {
+    titre: 'Motus', accroche: 'Trouve le mot mystère de Francis en six essais', chapoComp: 'Un mot par manche, de plus en plus long. Trois mots ratés et le rideau tombe.',
+    nomsNiveaux: ['Facile', 'Moyen', 'Difficile', 'Expert', 'Légende'], detailNiveau: n => `${n.len} lettres, ${n.tries} essais`,
+    suite: 'Mot suivant', compte: n => `${n} mot${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''}`, bonus: n => `dont ${n} de rapidité`,
+    victoires: ['Incroyable !', 'Magistral !', 'Brillant !', 'Bien joué !', 'Pas mal !', 'Ouf, de justesse !'], perdu: 'Raté !', perduTexte: 'Francis est inconsolable. Une revanche ?',
+    regles: [[pastille('bon', 'M'), 'Lettre bien placée. Elle reste affichée sur la ligne suivante.'], [pastille('mal', 'O'), "Lettre présente, mais à une autre place."], [pastille('non', 'S'), "Lettre absente du mot."], [I.piece, `En compétition, chaque mot rapporte ${RECOMPENSE} $FRANC, plus ${BONUS_LIGNE} par essai restant.`]],
+    accueil: n => `Un mot de <b>${n} lettres</b>. La première est cadeau !`, dernier: '<b>Dernier essai !</b> On respire, on se concentre…', avant: 'Plus que deux essais. On tient bon !',
+    enPlace: (p, n) => `<b>${p}</b> lettre${p > 1 ? 's' : ''} sur ${n} en place.`,
+    incomplet: 'Il manque des lettres !', deja: 'Ce mot-là, tu l’as déjà essayé.', inconnu: m => `<b>${m}</b> ? Je ne connais pas. Valide encore pour le jouer quand même.`,
+    etait: m => `Oh non… C'était <b>${m}</b> !`,
+    rien: ['Aïe, rien du tout…', 'Ouille, à côté !', 'Pas une seule !'], mieux: ['Oui, ça avance !', 'Belle trouvaille !', 'On brûle !', 'Continue comme ça !'], presque: ["Presque, il n'en manque qu'une !", 'On y est presque !'], pareil: ['Hmm, cherche encore…', 'Il y a de l’idée.', 'Change une ou deux lettres.'],
+    indice: 'Indice', indiceInfo: 'Une lettre en place', indiceFait: 'Déjà utilisé', indiceDit: l => `Psst… il y a un <b>${l}</b> ici.`, valider: 'OK', effacer: 'Effacer', plusRien: 'Tu as déjà toutes les lettres !',
   },
-  en:{
-    tagline:'LE COQ FRANCIS', comp:'COMPETITION', unique:'FREE GRID', wallet:'CONNECT WALLET',
-    compTitle:'COMPETITION', compSub:'Chain words and earn virtual $FRANC!',
-    resume:'RESUME', neww:'NEW GAME', best:'🏅 TOP 3 SCORES',
-    uniqueTitle:'FREE GRID', uniqueSub:'Choose your difficulty',
-    menu:'Menu', retour:'Back',
-    lives:'LIVES', score:'SCORE', time:'TIME', tries:'TRIES', level:'LEVEL',
-    noScores:'No score yet.\nPlay to enter the TOP 3!',
-    lvl:['Easy','Medium','Hard'], lvlInfo:['4 letters','5 letters','6 letters'],
-    lockedTitle:'HOLDERS ONLY',
-    lockedComp:'<b>Competition</b> mode is reserved for <b>$FRANC</b> holders (or star purchase).<br>Connect your wallet to unlock!',
-    lockedLvl:'This level is reserved for <b>$FRANC</b> holders (or star purchase).<br>Connect your wallet to unlock!',
-    btnConnect:'👛 Connect wallet', btnClose:'Close',
-    bravo:'BRAVO!', winText:'Cock-a-doodle-doo! You found the word!',
-    gameOver:'GAME OVER', gameOverText:'Out of lives! What a run, champion!',
-    loseTextU:'Missed! The word was:',
-    theWordWas:'The word was:',
-    nextWord:'Next word', replay:'Replay', backMenu:'Back to menu', toMenu:'Menu',
-    notFull:'⚠️ Complete the word before validating',
-    notInList:'❌ Unknown word — line lost!',
-    walletFranc:'✅ <b>$FRANC detected!</b>', walletNo:'⚠️ Wallet connected — no $FRANC',
-    confirmQuit:'Quit the game? Progress will be saved.',
-    wConnected:'✅ Connected', wNoFranc:'⚠️ Connected — no $FRANC', wNotConnected:'Not connected',
-    newScore:'🎉 Score saved', francWon:'virtual $FRANC earned',
-    firstLetter:'The 1st letter is given!',
-    bestTime:'Best time', newBest:'🏅 New best time!'
-  }
+  en: {
+    titre: 'Motus', accroche: "Find Francis's mystery word in six tries", chapoComp: 'One word per round, longer and longer. Miss three words and the curtain falls.',
+    nomsNiveaux: ['Easy', 'Medium', 'Hard', 'Expert', 'Legend'], detailNiveau: n => `${n.len} letters, ${n.tries} tries`,
+    suite: 'Next word', compte: n => `${n} word${n === 1 ? '' : 's'} found`, bonus: n => `incl. ${n} speed bonus`,
+    victoires: ['Unbelievable!', 'Masterful!', 'Brilliant!', 'Well played!', 'Not bad!', 'Phew, that was close!'], perdu: 'Missed!', perduTexte: 'Francis is heartbroken. A rematch?',
+    regles: [[pastille('bon', 'M'), 'Right letter, right place. It stays on the next line.'], [pastille('mal', 'O'), 'Letter in the word, but somewhere else.'], [pastille('non', 'S'), 'Letter not in the word.'], [I.piece, `In competition each word earns ${RECOMPENSE} $FRANC, plus ${BONUS_LIGNE} per unused try.`]],
+    accueil: n => `A <b>${n}-letter</b> word. The first one is on me!`, dernier: '<b>Last try!</b> Breathe in, focus…', avant: 'Two tries left. Hang in there!',
+    enPlace: (p, n) => `<b>${p}</b> of ${n} letters in place.`,
+    incomplet: 'Some letters are missing!', deja: 'You already tried that one.', inconnu: m => `<b>${m}</b>? Never heard of it. Press OK again to play it anyway.`,
+    etait: m => `Oh no… It was <b>${m}</b>!`,
+    rien: ['Ouch, nothing at all…', 'Way off!', 'Not a single one!'], mieux: ['Yes, getting there!', 'Great find!', 'Getting hot!', 'Keep it up!'], presque: ['So close, just one missing!', 'Almost there!'], pareil: ['Hmm, keep looking…', 'Interesting idea.', 'Try swapping a letter or two.'],
+    indice: 'Hint', indiceInfo: 'One letter in place', indiceFait: 'Already used', indiceDit: l => `Psst… there is a <b>${l}</b> here.`, valider: 'OK', effacer: 'Delete', plusRien: 'You already have every letter!',
+  },
 };
-let lang = localStorage.getItem('flc_lang') || 'fr';
-function t(k){return I18N[lang][k]}
 
-/* ---------- Difficulty config ----------
-   0 Facile (4 lettres), 1 Moyen (5), 2 Dur (6)
-   Facile = libre d'accès illimité pour tous (holders ou non).
-   Moyen & Dur = holderOnly. */
-const LEVELS = [
-  {name:0, len:4, tries:6, holderOnly:false, stars:'⭐'},
-  {name:1, len:5, tries:6, holderOnly:true,  stars:'⭐⭐'},
-  {name:2, len:6, tries:6, holderOnly:true,  stars:'⭐⭐⭐'},
-];
+/* ===================================================================== partie */
+let G = null, revele = false, attente = [], sautes = '', force = '', clavierLang = '';
 
-/* ---------- Holder state ---------- */
-let isHolder = JSON.parse(localStorage.getItem('flc_holder') || 'false');
-let francBalance = Number(localStorage.getItem('flc_balance') || 0);
-let unlockReason = localStorage.getItem('flc_reason') || null;
-let walletLinked = JSON.parse(localStorage.getItem('flc_walletLinked') || 'false');
-
-/* ---------- Competition $FRANC bank ---------- */
-const GRID_REWARD = 200;   // +200 $FRANC per word found
-function getFranc(){
-  const stored=localStorage.getItem('flc_compPoints');
-  if(stored===null){ localStorage.setItem('flc_compPoints','200'); return 200; }
-  return Math.max(0, parseInt(stored,10)||0);
+function preparer(g, n) {
+  const m = Mots.tirer('motus', Jeu.lang, n.len, n.dosage);
+  Object.assign(g, { word: m.mot, lang: Jeu.lang, len: n.len, maxTries: n.tries, guesses: [], cells: [], cursor: 1, found: [], row: 0, firstLetter: m.mot[0], keyState: {}, hintsUsed: 0 });
+  nouvelleLigne(g);
 }
-function setFranc(v){ localStorage.setItem('flc_compPoints', String(Math.max(0, Math.round(v)))); }
-function addFranc(delta){ const nv=Math.max(0, getFranc()+delta); setFranc(nv); return nv; }
-
-/* =====================================================================
-   WORD HELPERS
-   ===================================================================== */
-function curDict(){ return lang==="en" ? window.DICT_EN : window.DICT_FR; }
-// Mapping niveau -> difficulte (Motus a 3 niveaux : facile / moyen / difficile)
-function difficultyFor(levelIndex){
-  if(levelIndex<=0) return "facile";
-  if(levelIndex===1) return "moyen";
-  return "difficile";
+function nouvelleLigne(g) {
+  if (!Array.isArray(g.found) || g.found.length !== g.len) g.found = Array(g.len).fill('');
+  g.found[0] = g.word[0]; g.cells = g.found.slice(); placerCurseur(g, 0);
 }
-function pickWord(len, difficulty){
-  const D=curDict();
-  difficulty = difficulty || "difficile";
-  // Anti-repetition + difficulte : pioche un mot non repete dans le pool de difficulte
-  const w = (D && D.pickByDifficulty) ? D.pickByDifficulty("motus", difficulty, len)
-          : (D && D.pickFresh ? D.pickFresh("motus", len)
-          : (D && D.pick ? D.pick(len) : null));
-  return w || (lang==="en"?"WORD":"MOTU");
-}
-/* Pas de controle dictionnaire sur la saisie : toute proposition de la
-   bonne longueur est evaluee (voir submitGuess). Le pool unique du
-   dictionnaire ne sert qu'a choisir les mots a faire deviner. */
-
-/* =====================================================================
-   GAME STATE
-   ===================================================================== */
-let G = null;
-function freshGame(mode, levelIndex){
-  const lv = LEVELS[levelIndex];
-  const word = pickWord(lv.len, difficultyFor(levelIndex));
-  return {
-    mode, levelIndex,
-    word,
-    len: lv.len,
-    maxTries: lv.tries,
-    guesses: [],          // array of {letters:[], result:[]}
-    current: '',          // (deprecated) kept for save compatibility
-    cells: [],            // current row letters, index 0 = fixed first letter
-    cursor: 1,            // active cell index (0 is never editable)
-    found: [],            // confirmed well-placed letters carried over to next rows
-    row: 0,
-    firstLetter: word[0], // Motus: first letter revealed
-    keyState: {},         // letter -> 'good'|'present'|'absent'
-    finished:false, won:false,
-    startTime:Date.now(), elapsed:0,
-    lives: mode==='comp'?COMP_LIVES:null,
-    francEarned: mode==='comp'?0:0,
-  };
-}
-let timerInt=null;
-
-/* =====================================================================
-   SCREEN MGMT
-   ===================================================================== */
-const SCREENS=['screenMenu','screenComp','screenUnique','screenGame'];
-function show(id){
-  SCREENS.forEach(s=>document.getElementById(s).classList.toggle('hidden', s!==id));
-  document.body.classList.toggle('playing', id==='screenGame');
-  if(id!=='screenGame'){stopTimer();}
-  window.scrollTo(0,0);
+/* le curseur saute les lettres déjà trouvées ; si le joueur les retape quand même, elles sont absorbées */
+function placerCurseur(g, depuis) {
+  let c = depuis; while (c < g.len && g.cells[c]) c++;
+  if (c >= g.len) { c = g.cells.findIndex(x => !x); if (c < 0) c = g.len; }
+  sautes = c >= depuis ? g.cells.slice(depuis, c).join('') : ''; g.cursor = c;
 }
 
-/* =====================================================================
-   LANGUAGE
-   ===================================================================== */
-function setLang(l){
-  lang=l; localStorage.setItem('flc_lang',l);
-  document.getElementById('flagFR').classList.toggle('active', l==='fr');
-  document.getElementById('flagEN').classList.toggle('active', l==='en');
-  applyLang();
+function installer(zone) {
+  zone.innerHTML = `<div class="plateau-hote"><div class="hote" id="hote"></div><div class="bulle" id="bulle" role="status" aria-live="polite"></div></div>
+    <div class="cadre" id="cadre"><svg class="ampoules" aria-hidden="true"><rect class="a"/><rect class="b"/></svg><div id="grille"></div></div>
+    <div><div class="outils" id="outils" style="margin-bottom:9px"></div><div class="clavier" id="clavier"></div></div>`;
+  $('grille').onclick = e => { const c = e.target.closest('.active .case'); if (c && Jeu.enCours && !revele && +c.dataset.c) { G.cursor = +c.dataset.c; sautes = ''; dessinerLigne(); } };
+  new ResizeObserver(mesurer).observe(zone);
 }
-function applyLang(){
-  document.getElementById('tagline').textContent=t('tagline');
-  document.getElementById('lblComp').textContent=t('comp');
-  document.getElementById('lblUnique').textContent=t('unique');
-  document.getElementById('lblWallet').textContent=t('wallet');
-  document.getElementById('compTitle').textContent=t('compTitle');
-  document.getElementById('compSub').textContent=t('compSub');
-  document.getElementById('lblResume').textContent=t('resume');
-  document.getElementById('lblNew').textContent=t('neww');
-  document.getElementById('lblBest').textContent=t('best');
-  document.getElementById('uniqueTitle').textContent=t('uniqueTitle');
-  document.getElementById('uniqueSub').textContent=t('uniqueSub');
-  document.getElementById('backComp1').textContent=t('retour');
-  document.getElementById('backUnique').textContent=t('retour');
-  document.getElementById('backGame').textContent=t('menu');
-  renderScores(); renderLevelList(); renderCompLock(); renderWalletStatus();
+function mesurer() {
+  if (!G || !$('grille').children.length) return; const z = $('zone'), cadre = $('cadre'); if (!z.clientHeight) return;
+  let autres = 0; for (const e of z.children) if (e !== cadre) autres += e.offsetHeight;
+  const g = G.len > 6 ? 4 : 5, bord = parseFloat(getComputedStyle(cadre).paddingLeft) * 2 + 8, h = z.clientHeight - autres - 12 - bord - 8 - g * (G.maxTries - 1), l = z.clientWidth - bord - g * (G.len - 1);
+  const T = Math.floor(Math.max(24, Math.min(h / G.maxTries, l / G.len, 62)));
+  cadre.style.setProperty('--t', T + 'px'); cadre.style.setProperty('--g', g + 'px');
+  const w = cadre.offsetWidth, H = cadre.offsetHeight, m = 6.5, n = 2 * Math.round((w + H) / 22);
+  cadre.querySelectorAll('rect').forEach(r => { r.setAttribute('x', m); r.setAttribute('y', m); r.setAttribute('width', w - 2 * m); r.setAttribute('height', H - 2 * m); r.setAttribute('rx', 18); r.setAttribute('pathLength', n); });
+}
+function clavier() {
+  if (clavierLang === Jeu.lang) return; clavierLang = Jeu.lang;
+  const R = CLAVIERS[Jeu.lang];
+  $('clavier').innerHTML = R.map((r, i) => `<div>${i === 2 ? `<button class="touche large valider" data-k="Enter">${t('valider')}</button>` : ''}${[...r].map(l => `<button class="touche" data-k="${l}">${l}</button>`).join('')}${i === 2 ? `<button class="touche large" data-k="Backspace" aria-label="${t('effacer')}">${I.effacer}</button>` : ''}</div>`).join('');
+  $('clavier').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { appui(b.dataset.k); b.blur(); });
 }
 
-/* =====================================================================
-   WALLET / HOLDER DETECTION
-   ===================================================================== */
-async function detectHolder(){
-  if(tg?.initData){
-    try{
-      const res=await fetch(BACKEND+'/check-franc',{
-        method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({initData:tg.initData})
-      });
-      const d=await res.json();
-      walletLinked = !!(d && d.walletLinked);
-      isHolder = !!(d && (d.unlocked ?? (d.walletLinked && d.hasFranc)));
-      unlockReason = (d && d.reason) || (isHolder ? 'solana' : null);
-      francBalance = isHolder ? Number(d.balance || 0) : 0;
-      localStorage.setItem('flc_holder',JSON.stringify(isHolder));
-      localStorage.setItem('flc_balance',String(francBalance));
-      localStorage.setItem('flc_walletLinked',JSON.stringify(walletLinked));
-      localStorage.setItem('flc_reason', unlockReason || '');
-    }catch(e){}
-  }
-  renderCompLock(); renderWalletStatus(); renderLevelList();
+function afficher(figee) {
+  G = Jeu.G; revele = false; attente = []; force = ''; clavier(); $('cadre').classList.remove('fete');
+  if (!figee) { nouvelleLigneSiVide(); }
+  $('grille').style.gridTemplateColumns = `repeat(${G.len},var(--t))`;
+  $('grille').innerHTML = Array.from({ length: G.maxTries }, (_, r) => `<div class="ligne" data-r="${r}" style="display:contents">${'<div class="case"><b></b></div>'.repeat(G.len)}</div>`).join('');
+  document.querySelectorAll('.ligne').forEach(l => [...l.children].forEach((c, i) => c.dataset.c = i));
+  G.guesses.forEach((g, r) => { const l = ligne(r); l.className = 'ligne jouee'; [...l.children].forEach((c, i) => { c.firstChild.textContent = g.letters[i]; c.classList.add(CLASSE[g.result[i]]); }); });
+  for (let r = G.row; r < G.maxTries; r++) ligne(r).className = 'ligne ' + (r === G.row && !figee ? 'active' : 'future');
+  $('outils').classList.toggle('masque', G.mode !== 'comp');
+  dessinerLigne(); touches(); outils(); mesurer(); fond();
 }
-
-/* Re-detection au retour de la page Wallet.
-   La WebApp n'est pas rechargee quand on revient : on relance detectHolder()
-   quand l'onglet redevient visible / la page est re-affichee. */
-let _pendingWalletReturn=false;
-function recheckWalletOnReturn(){
-  if(document.visibilityState==='visible'){
-    detectHolder();
-    _pendingWalletReturn=false;
-  }
-}
-document.addEventListener('visibilitychange', recheckWalletOnReturn);
-window.addEventListener('pageshow', recheckWalletOnReturn);
-window.addEventListener('focus', recheckWalletOnReturn);
-if(tg && typeof tg.onEvent==='function'){
-  tg.onEvent('activated', ()=>detectHolder());          // Telegram: app re-activee
-  tg.onEvent('viewportChanged', ()=>{ if(_pendingWalletReturn) detectHolder(); });
-}
-
-function renderWalletStatus(){
-  const sub=document.getElementById('walletSub');
-  const lock=document.getElementById('walletLock');
-  const btn=document.getElementById('btnWallet');
-  if(!sub||!lock||!btn)return;
-  btn.classList.remove('btn-wallet','btn-comp-green','btn-comp-orange');
-  if(isHolder){
-    lock.innerHTML=lockSvg(true);
-    btn.classList.add('btn-comp-green');
-    sub.className='wallet-sub ok';
-    if(unlockReason==='stars'){ sub.textContent='Unlocked via ⭐'; }
-    else { const sym = unlockReason==='ton' ? '💎' : '◎'; const bal = francBalance ? Number(francBalance).toLocaleString() : '?'; sub.textContent=`${t('wConnected')} ${sym} · ${bal} $FRANC`; }
-  } else if(walletLinked){
-    sub.className='wallet-sub warn'; sub.textContent=t('wNoFranc'); lock.innerHTML=lockSvg(false); btn.classList.add('btn-comp-orange');
-  } else {
-    sub.className='wallet-sub warn'; sub.textContent=t('wNotConnected'); lock.innerHTML=lockSvg(false); btn.classList.add('btn-comp-orange');
-  }
-}
-
-function lockSvg(open){
-  if(open){
-    return `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="unlocked">
-      <path d="M7 10V7a5 5 0 0 1 9.6-2" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-      <rect x="4" y="10" width="14" height="10" rx="2.5" fill="#ffffff"/>
-      <circle cx="11" cy="14.5" r="1.6" fill="#15803d"/>
-      <rect x="10.2" y="14.5" width="1.6" height="3.2" rx="0.8" fill="#15803d"/></svg>`;
-  }
-  return `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="locked">
-    <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-    <rect x="4.5" y="10" width="15" height="10" rx="2.5" fill="#ffffff"/>
-    <circle cx="12" cy="14.5" r="1.6" fill="#b45309"/>
-    <rect x="11.2" y="14.5" width="1.6" height="3.2" rx="0.8" fill="#b45309"/></svg>`;
-}
-
-function renderCompLock(){
-  const btn=document.getElementById('btnComp');
-  const lock=document.getElementById('compLock');
-  if(isHolder){ btn.classList.remove('btn-comp-orange'); btn.classList.add('btn-comp-green'); lock.innerHTML=lockSvg(true); }
-  else { btn.classList.remove('btn-comp-green'); btn.classList.add('btn-comp-orange'); lock.innerHTML=lockSvg(false); }
-}
-
-let _walletOpening=false;
-function goConnectWallet(){
-  if(_walletOpening) return;            // anti double-ouverture
-  _walletOpening=true;
-  setTimeout(()=>{ _walletOpening=false; }, 1200);
-  _pendingWalletReturn=true;            // on attend un retour pour re-detecter
-  if(tg && typeof tg.openLink==='function'){
-    tg.openLink(WALLET_PAGE);           // ouverture propre dans Telegram (une seule fois)
-  } else {
-    window.location.href=WALLET_PAGE;   // repli navigateur classique
-  }
-}
-
-/* =====================================================================
-   COMPETITION
-   ===================================================================== */
-/* Sequence: 2x Facile (4), then 2x Moyen (5), then Dur (6) until loss. */
-function compLevelForStep(step){
-  if(step<2) return 0;     // 2 faciles
-  if(step<4) return 1;     // 2 moyens
-  return 2;                // dur en boucle
-}
-function openCompetition(){
-  if(!isHolder){ showLockModal('comp'); return; }
-  const saved=loadCompSave();
-  document.getElementById('btnResume').style.display = saved? 'flex':'none';
-  renderScores();
-  show('screenComp');
-}
-function newCompetition(){
-  clearCompSave();
-  G=freshGame('comp', 0);
-  G.step=0;
-  startGame();
-}
-function resumeCompetition(){
-  const saved=loadCompSave();
-  if(!saved){newCompetition();return;}
-  G=saved;
-  G.startTime=Date.now()-(G.elapsed||0);
-  /* mot deja trouve avant la fermeture : recompense deja versee, on repropose la suite */
-  const lastGuess=G.guesses[G.guesses.length-1];
-  if(G.won || (lastGuess && lastGuess.result.every(x=>x==='good'))){
-    G.won=true; G.finished=true;
-    startGame(); showCompWin();
-    return;
-  }
-  if(G.row>=G.maxTries) G.finished=true;
-  startGame();
-  /* Auto-reparation : si la sauvegarde date de la fin d'une grille
-     (toutes les lignes jouees, mot non trouve), on rejoue la sequence
-     de perte de vie au lieu de laisser une grille morte et figee. */
-  if(!G.won && G.row>=G.maxTries){
-    if(G.lifeLost){
-      /* vie deja decomptee avant la fermeture : on re-propose la suite */
-      if(G.lives<=0){ later(()=>onGameOver(),400); }
-      else later(()=>showModal({
-        img:IMG.coq_triste, cls:'lose', title:'-1 ❤️',
-        word:G.word, wordLabel:t('theWordWas'),
-        text:`${G.lives} ❤️`,
-        btn1:t('nextWord'), btn2:t('toMenu'),
-        action1:()=>{ closeModal(); compNextWord(); },
-        action2:()=>finishCompetition()
-      }),400);
-    } else {
-      later(()=>loseLifeComp(),400);
-    }
-  }
-}
-/* Cles propres a Motus : tous les jeux de Francis partagent le meme localStorage. */
-const SAVE_KEY='flc_motus_save', SCORES_KEY='flc_motus_scores';
-function isMotusSave(s){ return !!(s && typeof s.word==='string' && Array.isArray(s.guesses)); }
-(function migrateOldKeys(){
-  try{
-    if(localStorage.getItem(SAVE_KEY)===null){
-      const s=JSON.parse(localStorage.getItem('flc_compSave')||'null');
-      if(isMotusSave(s)){ localStorage.setItem(SAVE_KEY,JSON.stringify(s)); localStorage.removeItem('flc_compSave'); }
-    }
-    if(localStorage.getItem(SCORES_KEY)===null){
-      const a=JSON.parse(localStorage.getItem('flc_scores')||'[]');
-      localStorage.setItem(SCORES_KEY,JSON.stringify(a.filter(x=>x && typeof x.words==='number')));
-    }
-  }catch(e){}
-})();
-function loadCompSave(){ try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); return isMotusSave(s)?s:null;}catch(e){return null;} }
-function saveComp(){ if(!G||G.mode!=='comp'||G.over)return; localStorage.setItem(SAVE_KEY,JSON.stringify(G)); }
-function clearCompSave(){localStorage.removeItem(SAVE_KEY);}
-
-/* ---- Meilleur temps par niveau (mode grille libre) ---- */
-const BEST_KEY='flc_motusBest';
-function getBestTimes(){try{return JSON.parse(localStorage.getItem(BEST_KEY)||'{}');}catch(e){return {};}}
-function saveBestTime(li, ms){
-  const b=getBestTimes();
-  if(b[li]===undefined || ms<b[li]){ b[li]=ms; localStorage.setItem(BEST_KEY,JSON.stringify(b)); return true; }
-  return false;
-}
-function fmtTime(ms){const ts=Math.floor(ms/1000);return `${(ts/60)|0}:${String(ts%60).padStart(2,'0')}`;}
-
-/* ---- Scores (top 3) ---- */
-function getScores(){try{return JSON.parse(localStorage.getItem(SCORES_KEY)||'[]');}catch(e){return [];}}
-function saveScore(total, wordsFound, franc){
-  const arr=getScores();
-  arr.push({score:total, words:wordsFound, franc, date:Date.now()});
-  arr.sort((a,b)=>b.score-a.score);
-  localStorage.setItem(SCORES_KEY,JSON.stringify(arr.slice(0,3)));
-}
-function renderScores(){
-  const box=document.getElementById('scoresList');
-  const arr=getScores();
-  if(arr.length===0){box.innerHTML=`<div class="no-scores">${t('noScores').replace('\n','<br>')}</div>`;return;}
-  const medals=['🥇','🥈','🥉'];
-  box.innerHTML=arr.map((s,i)=>{
-    const d=new Date(s.date); const ds=d.toLocaleDateString(lang==='fr'?'fr-FR':'en-GB',{day:'2-digit',month:'2-digit'});
-    const wlabel = lang==='fr' ? 'mot' : 'word';
-    return `<div class="score-row r${i+1}">
-      <span class="rank">${medals[i]}</span>
-      <span style="flex:1">
-        <span class="val">🪙 ${(s.franc||s.score).toLocaleString()}</span>
-        <span class="meta"> $FRANC · ${s.words} ${wlabel}${s.words>1?'s':''} · ${ds}</span>
-      </span>
-    </div>`;
-  }).join('');
-}
-
-/* =====================================================================
-   FREE GRID LEVELS
-   ===================================================================== */
-function renderLevelList(){
-  const list=document.getElementById('levelList');
-  list.innerHTML='';
-  LEVELS.forEach((lv,i)=>{
-    const unlocked = !lv.holderOnly || isHolder;
-    const btn=document.createElement('button');
-    btn.className='lvl-btn '+(unlocked?'unlocked':'lockedb');
-    const best=getBestTimes()[i];
-    const bestLine = best!==undefined ? `<span class="best">🏅 ${t('bestTime')} : ${fmtTime(best)}</span>` : '';
-    btn.innerHTML=`<span class="lcol"><span class="ll"><span class="stars">${lv.stars}</span> ${t('lvl')[i]} · ${t('lvlInfo')[i]}</span>${bestLine}</span>
-      <span class="lk">${lockSvg(unlocked)}</span>`;
-    btn.onclick=()=>{
-      if(!unlocked){showLockModal('lvl');return;}
-      G=freshGame('unique',i);
-      startGame();
-    };
-    list.appendChild(btn);
+/* une sauvegarde de l'ancienne version peut arriver sans ligne préparée */
+function nouvelleLigneSiVide() { if (!Array.isArray(G.cells) || G.cells.length !== G.len) nouvelleLigne(G); else { G.cells[0] = G.word[0]; if (!Array.isArray(G.found) || G.found.length !== G.len) G.found = Array(G.len).fill(''); G.found[0] = G.word[0]; placerCurseur(G, 0); } }
+const CLASSE = { good: 'bon', present: 'mal', absent: 'non' };
+const ligne = r => $('grille').children[r];
+function dessinerLigne() {
+  const l = ligne(G.row); if (!l || !l.classList.contains('active')) return;
+  [...l.children].forEach((c, i) => {
+    const v = G.cells[i] || ''; c.firstChild.textContent = v; c.className = 'case' + (i === 0 ? ' offerte' : v && v === G.found[i] ? ' connue' : '') + (i === G.cursor ? ' curseur' : '');
   });
 }
-
-/* =====================================================================
-   START / RENDER GAME
-   ===================================================================== */
-function startGame(){
-  resetMiniPilot();
-  buildBoard();
-  buildKbd();
-  renderHUD();
-  renderBoard();
-  show('screenGame');
-  startTimer();
-  // Motus: start a fresh row (first letter shown as fixed hint)
-  newRow();
-  renderBoard();
+function touches() { $('clavier').querySelectorAll('[data-k]').forEach(b => { b.classList.remove('bon', 'mal', 'non'); const e = G.keyState[b.dataset.k]; if (e) b.classList.add(CLASSE[e]); }); }
+function outils() {
+  const fait = G.hintsUsed >= 1; $('outils').innerHTML = `<button class="outil ${fait ? 'epuise' : ''}" id="indice">${I.ampoule}<span>${t('indice')}<small>${fait ? t('indiceFait') : `${t('indiceInfo')}, ${PRIX_INDICE} $FRANC`}</small></span></button>`;
+  $('indice').onclick = indice;
+}
+function fond() {
+  const reste = G.maxTries - G.row, p = G.found.filter((x, i) => x && i).length;
+  Jeu.fondBulle(reste === 1 ? t('dernier') : reste === 2 ? t('avant') : p ? t('enPlace', p + 1, G.len) : t('accueil', G.len));
 }
 
-/* Prepare a new editable row. Cell 0 holds the fixed first letter; any
-   letters already found (well-placed) are pre-filled as violet hints.
-   Cursor lands on the first still-empty editable cell. */
-function newRow(){
-  // ensure found[] exists and always carries the first letter
-  if(!Array.isArray(G.found) || G.found.length!==G.len){
-    G.found = new Array(G.len).fill('');
-  }
-  G.found[0] = G.firstLetter;
-  // keep a valid in-progress row (e.g. resumed game); otherwise start fresh
-  if(Array.isArray(G.cells) && G.cells.length===G.len && G.cells[0]===G.firstLetter){
-    if(typeof G.cursor!=='number' || G.cursor<1 || G.cursor>=G.len) G.cursor=firstEmptyCell();
-    return;
-  }
-  G.cells = G.found.slice();
-  G.cursor = firstEmptyCell();
+/* ===================================================================== saisie */
+function appui(k) {
+  if (!Jeu.enCours || !Jeu.libre) return; if (revele) { attente.push(k); return; }
+  if (k === 'Enter') valider(); else if (k === 'Backspace') gomme(); else lettre(k);
 }
-
-/* First editable cell that is still empty; falls back to cell 1, then last. */
-function firstEmptyCell(){
-  for(let c=1;c<G.len;c++){ if(!G.cells[c]) return c; }
-  return G.len-1;
+function lettre(ch) {
+  if (sautes && sautes[0] === ch) { const c = G.cursor - sautes.length; sautes = sautes.slice(1); rebond(ligne(G.row).children[c]); return; }
+  if (G.cursor >= G.len || G.cursor < 1) return;
+  const c = G.cursor; G.cells[c] = ch; sautes = ''; force = '';
+  placerCurseur(G, c + 1); dessinerLigne(); rebond(ligne(G.row).children[c]); Jeu.vibrer('light'); regard(Math.min(G.cursor, G.len - 1)); Jeu.sauver();
 }
-
-function buildBoard(){
-  const b=document.getElementById('board');
-  b.innerHTML='';
-  const cols = `repeat(${G.len},1fr)`;
-  // limit tile size so board fits with keyboard
-  const maxW = Math.min(440, G.len*64);
-  b.style.maxWidth = maxW+'px';
-  b.style.gridTemplateColumns = '1fr';
-  for(let r=0;r<G.maxTries;r++){
-    const row=document.createElement('div');
-    row.className='mrow'; row.dataset.r=r;
-    row.style.gridTemplateColumns=cols;
-    for(let c=0;c<G.len;c++){
-      const tile=document.createElement('div');
-      tile.className='tile'; tile.dataset.r=r; tile.dataset.c=c;
-      row.appendChild(tile);
-    }
-    b.appendChild(row);
-  }
+function gomme() {
+  /* la case du curseur si elle est remplie, sinon la dernière lettre tapée avant lui */
+  const tapee = i => i > 0 && G.cells[i] && G.cells[i] !== G.found[i]; let c = Math.min(G.cursor, G.len);
+  if (!(c < G.len && tapee(c))) { do c--; while (c > 0 && !tapee(c)); if (c <= 0) { c = G.len; do c--; while (c > 0 && !tapee(c)); } }
+  if (c <= 0) return; G.cells[c] = G.found[c] || ''; G.cursor = c; sautes = ''; force = ''; dessinerLigne(); Jeu.sauver();
 }
+function rebond(c) { c?.animate([{ transform: 'scale(.86)' }, { transform: 'scale(1.1)' }, { transform: 'none' }], { duration: 170 }); }
+function regard(i) { const r = ligne(G.row)?.children[i]?.getBoundingClientRect(); if (r) Jeu.hote.regarder(r.left + r.width / 2, r.top); }
+function refus(texte) { const c = $('cadre'); c.classList.remove('secoue'); void c.offsetWidth; c.classList.add('secoue'); Jeu.hote.jouer('non'); Jeu.dire(texte, 3200); Jeu.vibrer('error'); }
 
-const AZERTY = [
-  ['A','Z','E','R','T','Y','U','I','O','P'],
-  ['Q','S','D','F','G','H','J','K','L','M'],
-  ['ENT','W','X','C','V','B','N','DEL']
-];
-function buildKbd(){
-  const k=document.getElementById('kbd');
-  k.innerHTML='';
-  AZERTY.forEach(rowKeys=>{
-    const kr=document.createElement('div'); kr.className='krow';
-    rowKeys.forEach(key=>{
-      const el=document.createElement('button');
-      el.className='key';
-      if(key==='ENT'){ el.classList.add('wide'); el.classList.add('enter'); el.textContent='⏎'; el.onclick=submitGuess; }
-      else if(key==='DEL'){ el.classList.add('wide'); el.innerHTML='⌫'; el.onclick=delLetter; }
-      else { el.textContent=key; el.dataset.k=key; el.onclick=()=>typeLetter(key); }
-      kr.appendChild(el);
-    });
-    k.appendChild(kr);
-  });
-  refreshKbd();
-}
-function refreshKbd(){
-  document.querySelectorAll('#kbd .key[data-k]').forEach(el=>{
-    el.classList.remove('good','present','absent');
-    const st=G.keyState[el.dataset.k];
-    if(st)el.classList.add(st);
-  });
-}
-
-function renderHUD(){
-  const hud=document.getElementById('hud');
-  document.getElementById('gameLvl').textContent=`${t('level')}: ${t('lvl')[G.levelIndex]} ${LEVELS[G.levelIndex].stars}`;
-  let chips=`<div class="chip time"><span class="lab">${t('time')}</span><span class="num" id="hudTime">0:00</span></div>`;
-  chips+=`<div class="chip tries"><span class="lab">${t('tries')}</span><span class="num" id="hudTries">${G.row+1}/${G.maxTries}</span></div>`;
-  if(G.mode==='comp'){
-    chips+=`<div class="chip score"><span class="lab">$FRANC</span><span class="num" id="hudScore">0</span></div>`;
-    chips+=`<div class="chip lives"><span class="lab">${t('lives')}</span><span class="num" id="hudLives">${G.lives} ❤️</span></div>`;
-  }
-  hud.innerHTML=chips;
-  updateHUD();
-}
-function updateHUD(){
-  G.elapsed=Date.now()-G.startTime;
-  const ts=Math.floor(G.elapsed/1000);
-  const mm=(ts/60)|0, ss=ts%60;
-  const te=document.getElementById('hudTime'); if(te)te.textContent=`${mm}:${String(ss).padStart(2,'0')}`;
-  const tr=document.getElementById('hudTries'); if(tr)tr.textContent=`${Math.min(G.row+1,G.maxTries)}/${G.maxTries}`;
-  if(G.mode==='comp'){
-    const se=document.getElementById('hudScore'); if(se)se.textContent=getFranc().toLocaleString();
-    const le=document.getElementById('hudLives'); if(le)le.textContent=`${G.lives} ❤️`;
-  }
-}
-
-function renderBoard(){
-  // render past guesses
-  G.guesses.forEach((g,r)=>{
-    for(let c=0;c<G.len;c++){
-      const tile=tileEl(r,c);
-      tile.textContent=g.letters[c]||'';
-      tile.className='tile '+(g.result[c]||'');
-    }
-  });
-  // render current row
-  const r=G.row;
-  if(r<G.maxTries && !G.finished){
-    for(let c=0;c<G.len;c++){
-      const tile=tileEl(r,c);
-      const ch=G.cells[c]||'';
-      tile.textContent=ch;
-      let cls='tile'+(ch?' filled':'');
-      // violet hint: first letter, or a confirmed found letter still in place
-      const isHint = (c===0) || (G.found[c] && ch===G.found[c]);
-      if(isHint) cls+=' hint';
-      // active cell always gets the blue frame, on top of any hint styling
-      if(c===G.cursor) cls+=' cur';
-      tile.className=cls;
-      if(c!==0) tile.onclick=()=>moveCursor(c); // every editable cell is clickable
-    }
-  }
-}
-
-function moveCursor(c){
-  if(G.finished)return;
-  if(c<=0||c>=G.len)return;
-  G.cursor=c;
-  renderBoard();
-}
-function tileEl(r,c){return document.querySelector(`#board .tile[data-r="${r}"][data-c="${c}"]`);}
-
-/* =====================================================================
-   INPUT
-   ===================================================================== */
-function typeLetter(ch){
-  if(G.finished)return;
-  if(G.cursor<1||G.cursor>=G.len)return;
-  const c=G.cursor;
-  G.cells[c]=ch;
-  // advance cursor to next editable cell (stop at last)
-  if(G.cursor<G.len-1) G.cursor++;
-  renderBoard();
-  const tile=tileEl(G.row,c);
-  if(tile){tile.classList.remove('pop'); void tile.offsetWidth; tile.classList.add('pop');}
-  persist();
-}
-function delLetter(){
-  if(G.finished)return;
-  const c=G.cursor;
-  if(G.cells[c]){
-    // active cell has a letter: clear it, stay in place
-    G.cells[c]='';
-  } else if(c>1){
-    // empty cell: step back and clear previous
-    G.cursor=c-1;
-    G.cells[G.cursor]='';
-  }
-  renderBoard();
-  persist();
-}
-
-function submitGuess(){
-  if(G.finished||G.row>=G.maxTries)return;
-  if(G.cells.some(ch=>!ch)){ toast(t('notFull')); shakeRow(); return; }
-  const guess=G.cells.join('').toUpperCase();
-
-  // On evalue TOUJOURS le placement des lettres. Le dictionnaire etant fini,
-  // on ne peut pas affirmer qu'un mot n'existe pas : un mot absent de notre base
-  // peut etre reel. On ne refuse donc jamais l'essai et on donne les indices normalement.
-  const result = evalGuess(guess, G.word);
-
-  G.guesses.push({letters:guess.split(''), result});
-  // update key states
-  for(let i=0;i<G.len;i++){
-    const ch=guess[i], st=result[i];
-    const prev=G.keyState[ch];
-    if(st==='good' || (st==='present'&&prev!=='good') || (st==='absent'&&!prev)) G.keyState[ch]=st;
-  }
-  // animate flip
-  for(let c=0;c<G.len;c++){
-    const tile=tileEl(G.row,c);
-    tile.style.animationDelay=(c*80)+'ms';
-    tile.classList.add('flip');
-  }
-  refreshKbd();
-  renderBoard();
-
-  const won = result.every(x=>x==='good');
-  G.row++;
-  /* fin du mot : tout est regle et sauvegarde tout de suite, l'animation suit.
-     Un double appui ou une fermeture ne peut plus rejouer la recompense ou la vie. */
-  if(won || G.row>=G.maxTries){
-    G.finished=true;
-    G.elapsed=Date.now()-G.startTime;
-    if(G.mode==='comp'){
-      if(won){ addFranc(GRID_REWARD); G.francEarned=(G.francEarned||0)+GRID_REWARD; }
-      else { G.lifeLost=true; G.lives--; }
-    }
-    if(won) G.won=true;
-    persist();
-    later(()=>{ updateHUD(); won ? onWin() : onRowsExhausted(); }, 600);
-    return;
-  }
-  updateHUD();
-  persist();
-
-  // record well-placed letters so they carry over to the next row
-  if(!Array.isArray(G.found)||G.found.length!==G.len) G.found=new Array(G.len).fill('');
-  G.found[0]=G.firstLetter;
-  for(let c=0;c<G.len;c++){ if(result[c]==='good') G.found[c]=guess[c]; }
-  // next row: pre-fill with found letters (shown violet until validated)
-  G.cells = G.found.slice();
-  G.cursor = firstEmptyCell();
-  setTimeout(()=>renderBoard(), 600);
-}
-
-/* Motus evaluation with duplicate handling */
-function evalGuess(guess, target){
-  const n=guess.length;
-  const res=new Array(n).fill('absent');
-  const counts={};
-  for(const ch of target) counts[ch]=(counts[ch]||0)+1;
-  // pass 1: good
-  for(let i=0;i<n;i++){ if(guess[i]===target[i]){res[i]='good'; counts[guess[i]]--;} }
-  // pass 2: present
-  for(let i=0;i<n;i++){
-    if(res[i]==='good')continue;
-    const ch=guess[i];
-    if(counts[ch]>0){res[i]='present'; counts[ch]--;}
-  }
+/* ===================================================================== essai */
+function comparer(essai, mot) {
+  const res = Array(mot.length).fill('absent'), reste = {};
+  for (let i = 0; i < mot.length; i++) if (essai[i] === mot[i]) res[i] = 'good'; else reste[mot[i]] = (reste[mot[i]] || 0) + 1;
+  for (let i = 0; i < mot.length; i++) if (res[i] !== 'good' && reste[essai[i]] > 0) { res[i] = 'present'; reste[essai[i]]--; }
   return res;
 }
+function valider() {
+  if (G.cells.some(c => !c)) return refus(t('incomplet'));
+  const essai = G.cells.join('');
+  if (G.guesses.some(g => g.letters.join('') === essai)) return refus(t('deja'));
+  /* un mot inconnu n'est jamais interdit : on prévient, et un second appui le joue */
+  if (Mots.connu(G.lang || Jeu.lang, essai) === false && force !== essai) { force = essai; return refus(t('inconnu', essai)); }
+  force = '';
+  const res = comparer(essai, G.word), avant = G.found.filter(Boolean).length, l = ligne(G.row), gagne = essai === G.word;
+  G.guesses.push({ letters: [...essai], result: res });
+  for (let i = 0; i < G.len; i++) { const ch = essai[i], r = res[i], p = G.keyState[ch]; if (r === 'good' || (r === 'present' && p !== 'good') || !p) G.keyState[ch] = r; if (r === 'good') G.found[i] = ch; }
+  G.row++; G.cells = G.found.slice(); revele = true;
+  const fini = gagne || G.row >= G.maxTries, pas = 190; Jeu.sauver();
 
-function shakeRow(){
-  const r=G.row;
-  for(let c=0;c<G.len;c++){const tile=tileEl(r,c); if(tile){tile.classList.remove('shake'); void tile.offsetWidth; tile.classList.add('shake');}}
-  if(navigator.vibrate)navigator.vibrate(80);
-}
-
-/* =====================================================================
-   WIN / LOSE
-   ===================================================================== */
-function showCompWin(){
-  stopTimer();
-  updateHUD();
-  setMiniCoq(IMG.coq_coeur, 30000);
-  showModal({
-    img:IMG.coq_coeur, cls:'win', title:t('bravo'),
-    word:G.word, score:`+${GRID_REWARD} $FRANC`,
-    text:t('winText'),
-    btn1:t('nextWord'), btn2:t('toMenu'),
-    action1:()=>{ closeModal(); compNextWord(); },
-    action2:()=>finishCompetition()
+  l.className = 'ligne jouee';
+  [...l.children].forEach((c, i) => {
+    c.className = 'case'; c.animate([{ transform: 'perspective(300px) rotateX(0)' }, { transform: 'perspective(300px) rotateX(-90deg)', offset: .5 }, { transform: 'perspective(300px) rotateX(-90deg)', offset: .501 }, { transform: 'perspective(300px) rotateX(0)' }], { duration: 340, delay: i * pas, easing: 'ease-in-out' });
+    setTimeout(() => {
+      c.classList.add(CLASSE[res[i]]); if (res[i] === 'good') Jeu.vibrer('light');
+      const k = $('clavier').querySelector(`[data-k="${essai[i]}"]`); if (k) { k.classList.remove('bon', 'mal', 'non'); k.classList.add(CLASSE[G.keyState[essai[i]]]); }
+    }, i * pas + 170);
   });
+  regard(G.len / 2 | 0);
+  const g = Jeu.G, manche = G.step, n0 = G.startTime;
+  if (gagne) { const bonus = (G.maxTries - G.row) * BONUS_LIGNE; Jeu.gagner({ bonus, delai: pas * G.len + 1750, attente: pas * G.len + 200 }); setTimeout(() => { if (Jeu.G === g && G.step === manche) { fete(l); Jeu.dire(`<b>${t('victoires')[Math.min(5, G.row - 1)]}</b>`, 6000); } }, pas * G.len + 200); return; }
+  if (fini) { Jeu.perdre({ delai: pas * G.len + 1900, attente: pas * G.len + 200 }); setTimeout(() => { if (Jeu.G === g && G.step === manche) Jeu.dire(t('etait', Mots.fiche(G.lang || Jeu.lang, G.word).affiche.toUpperCase()), 6000); }, pas * G.len + 200); return; }
+  setTimeout(() => {
+    if (Jeu.G !== g || G.step !== manche || G.startTime !== n0) return;
+    revele = false; ligne(G.row).className = 'ligne active'; placerCurseur(G, 0); dessinerLigne(); reaction(res, G.found.filter(Boolean).length - avant); fond(); Jeu.ambiance();
+    attente.splice(0).forEach(appui);
+  }, pas * G.len + 220);
 }
-function onWin(){
-  stopTimer();
-  setMiniCoq(IMG.coq_coeur, 30000);
-  if(G.mode==='comp'){
-    showCompWin();
-  } else {
-    /* grille libre : on enregistre le meilleur temps du niveau */
-    const isRecord=saveBestTime(G.levelIndex, G.elapsed);
-    const best=getBestTimes()[G.levelIndex];
-    const timeLine=`⏱ ${fmtTime(G.elapsed)}` + (isRecord ? `<br>${t('newBest')}` : `<br>🏅 ${t('bestTime')} : ${fmtTime(best)}`);
-    showModal({
-      img:IMG.coq_coeur, cls:'win', title:t('bravo'),
-      word:G.word, text:`${t('winText')}<br>${timeLine}`,
-      btn1:t('replay'), btn2:t('backMenu'),
-      action1:()=>{G=freshGame('unique',G.levelIndex); closeModal(); startGame();},
-      action2:()=>{closeModal(); renderLevelList(); show('screenUnique');}
-    });
-  }
+function reaction(res, neuves) {
+  const place = G.found.filter(Boolean).length, dedans = res.some((r, i) => r === 'present' || (r === 'good' && i)), dit = k => Jeu.dire(Mots.auHasard(t(k)), 2400);
+  if (place >= G.len - 1 && neuves > 0) { Jeu.hote.jouer('content'); dit('presque'); } else if (neuves > 0) { Jeu.hote.jouer('content'); dit('mieux'); }
+  else if (!dedans) { Jeu.hote.jouer('choc'); dit('rien'); } else { Jeu.hote.jouer('non'); dit('pareil'); }
 }
-
-/* Run fn later, only if the same game is still on screen (not if the player left) */
-function later(fn,ms){
-  const g=G;
-  setTimeout(()=>{ if(G===g && !document.getElementById('screenGame').classList.contains('hidden')) fn(); },ms);
+function fete(l) {
+  $('cadre').classList.add('fete');
+  [...l.children].forEach((c, i) => c.animate([{ transform: 'none' }, { transform: 'translateY(-34%) scale(1.08)' }, { transform: 'none' }], { duration: 420, delay: i * 70, iterations: 2, easing: 'ease-out' }));
 }
-function onRowsExhausted(){
-  // out of tries on this word
-  if(G.mode==='comp'){ loseLifeComp(); }
-  else { onLoseUnique(); }
+function indice() {
+  if (!Jeu.enCours || revele || G.hintsUsed >= 1) return;
+  const vides = []; for (let i = 1; i < G.len; i++) if (!G.found[i]) vides.push(i);
+  if (!vides.length) return Jeu.dire(t('plusRien'));
+  if (!Jeu.acheter(PRIX_INDICE)) return;
+  const i = Mots.auHasard(vides); G.found[i] = G.cells[i] = G.word[i]; G.hintsUsed = 1; if (G.keyState[G.word[i]] !== 'good') G.keyState[G.word[i]] = 'good';
+  placerCurseur(G, 0); dessinerLigne(); touches(); outils(); rebond(ligne(G.row).children[i]); Jeu.hote.jouer('bec'); Jeu.dire(t('indiceDit', G.word[i])); Jeu.sauver();
 }
 
-function onLoseUnique(){
-  stopTimer();
-  G.finished=true;
-  setMiniCoq(IMG.coq_triste, 30000);
-  showModal({
-    img:IMG.coq_triste, cls:'lose', title:t('gameOver'),
-    word:G.word, wordLabel:t('loseTextU'),
-    text:'',
-    btn1:t('replay'), btn2:t('backMenu'),
-    action1:()=>{G=freshGame('unique',G.levelIndex); closeModal(); startGame();},
-    action2:()=>{closeModal(); show('screenUnique');}
-  });
-}
-
-/* competition: losing a word costs a life */
-function loseLifeComp(){
-  stopTimer();
-  if(!G.lifeLost){ G.lifeLost=true; G.lives--; }   /* une seule vie par mot perdu */
-  updateHUD();
-  flashLifeLost();
-  persist();
-  if(G.lives<=0){ later(()=>onGameOver(), 950); return; }
-  // reveal word briefly then move on to a NEW word at same step level
-  later(()=>{
-    showModal({
-      img:IMG.coq_triste, cls:'lose', title:'-1 ❤️',
-      word:G.word, wordLabel:t('theWordWas'),
-      text:`${G.lives} ❤️`,
-      btn1:t('nextWord'), btn2:t('toMenu'),
-      action1:()=>{ closeModal(); compNextWord(); },
-      action2:()=>finishCompetition()
-    });
-  }, 950);
-}
-
-function compNextWord(){
-  G.step=(G.step||0)+1;
-  const li=compLevelForStep(G.step);
-  const lv=LEVELS[li];
-  const word=pickWord(lv.len, difficultyFor(li));
-  G.levelIndex=li; G.len=lv.len; G.maxTries=lv.tries;
-  G.word=word; G.firstLetter=word[0];
-  G.guesses=[]; G.current=''; G.cells=[]; G.cursor=1; G.found=[]; G.row=0; G.keyState={}; G.finished=false; G.won=false;
-  G.lifeLost=false;
-  startGame();
-  persist();
-}
-
-function onGameOver(){
-  G.over=true;
-  const francRun=(G.francEarned||0);
-  const wordsFound=Math.max(0, (G.step||0) - (COMP_LIVES - G.lives) + (G.lives<=0?0:0));
-  // simpler & accurate: count wins = francEarned / GRID_REWARD
-  const wins=Math.round(francRun/GRID_REWARD);
-  saveScore(francRun, wins, francRun);
-  clearCompSave();
-  stopTimer();
-  setMiniCoq(IMG.coq_triste, 30000);
-  showModal({
-    img:IMG.coq_triste, cls:'lose', title:t('gameOver'),
-    word:G.word, wordLabel:t('theWordWas'),
-    score:`🪙 ${francRun.toLocaleString()} $FRANC`,
-    text:t('gameOverText'),
-    btn1:t('replay'), btn2:t('backMenu'),
-    action1:()=>{closeModal(); newCompetition();},
-    action2:()=>{closeModal(); renderScores(); show('screenComp'); document.getElementById('btnResume').style.display='none';}
-  });
-}
-
-function finishCompetition(){
-  const francRun=(G.francEarned||0);
-  const wins=Math.round(francRun/GRID_REWARD);
-  saveScore(francRun, wins, francRun);
-  clearCompSave();
-  closeModal();
-  toast(`${t('newScore')} · ${francRun.toLocaleString()} $FRANC`);
-  renderScores();
-  show('screenComp');
-  document.getElementById('btnResume').style.display='none';
-}
-
-/* =====================================================================
-   LIFE LOSS ANIMATION
-   ===================================================================== */
-let miniTimer=null, _miniState=null;
-function flashLifeLost(){
-  const f=document.getElementById('lifeFlash');
-  document.getElementById('lifeTxt').textContent=`-1 ❤️ · ${G.lives}`;
-  f.classList.remove('show'); void f.offsetWidth; f.classList.add('show');
-  setTimeout(()=>f.classList.remove('show'),900);
-  setMiniCoq(IMG.coq_triste, 30000);
-}
-function setMiniCoq(src, ms){
-  _miniState = (src===IMG.coq_pilote) ? null : src;
-  const mini=document.getElementById('miniPilote'); if(mini)mini.src=src;
-  if(miniTimer)clearTimeout(miniTimer);
-  miniTimer=setTimeout(()=>{ _miniState=null; const m=document.getElementById('miniPilote'); if(m)m.src=IMG.coq_pilote; miniTimer=null; }, ms);
-}
-function resetMiniPilot(){
-  if(miniTimer){clearTimeout(miniTimer);miniTimer=null;}
-  _miniState=null;
-  const mini=document.getElementById('miniPilote'); if(mini)mini.src=IMG.coq_pilote;
-}
-
-/* Tap the coq: press animation + flying hearts */
-function tapCoq(){
-  const img=document.getElementById('miniPilote');
-  if(!img)return;
-  img.classList.remove('coq-press'); void img.offsetWidth; img.classList.add('coq-press');
-  const wrap=document.getElementById('coqHearts');
-  const N=4+Math.floor(Math.random()*2);
-  for(let i=0;i<N;i++){
-    const h=document.createElement('span'); h.className='heart'; h.textContent='❤️';
-    h.style.left=(20+Math.random()*60)+'%'; h.style.animationDelay=(i*70)+'ms'; h.style.fontSize=(11+Math.random()*8)+'px';
-    wrap.appendChild(h); setTimeout(()=>h.remove(),1500);
-  }
-}
-
-/* =====================================================================
-   MODALS
-   ===================================================================== */
-let _a1=null,_a2=null;
-function showModal({img,cls,title,word,wordLabel,score,text,btn1,btn2,action1,action2}){
-  document.getElementById('modalImg').src=img;
-  const tt=document.getElementById('modalTitle'); tt.className=cls||''; tt.textContent=title;
-  const wd=document.getElementById('modalWord');
-  if(word){ wd.innerHTML=(wordLabel?`<span style="font-size:11px;color:var(--muted);display:block;letter-spacing:1px;margin-bottom:2px">${wordLabel}</span>`:'')+word; wd.classList.remove('hidden'); }
-  else wd.classList.add('hidden');
-  const sc=document.getElementById('modalScore');
-  if(score){sc.textContent=score; sc.classList.remove('hidden');}else{sc.classList.add('hidden');}
-  document.getElementById('modalText').innerHTML=text||'';
-  document.getElementById('modalBtn1').textContent=btn1;
-  document.getElementById('modalBtn2').textContent=btn2;
-  _a1=action1; _a2=action2;
-  document.getElementById('modalOverlay').classList.add('show');
-}
-function closeModal(){document.getElementById('modalOverlay').classList.remove('show');}
-function modalAction1(){if(_a1)_a1();}
-function modalAction2(){if(_a2)_a2();}
-
-function showLockModal(kind){
-  showModal({
-    img:IMG.coq_triste, cls:'locked', title:t('lockedTitle'),
-    text: kind==='comp'? t('lockedComp') : t('lockedLvl'),
-    btn1:t('btnConnect'), btn2:t('btnClose'),
-    action1:()=>{closeModal(); goConnectWallet();},
-    action2:()=>closeModal()
-  });
-}
-
-/* =====================================================================
-   QUIT / TIMER / PERSIST / TOAST
-   ===================================================================== */
-function quitGame(){
-  if(G && G.mode==='comp'){ persist(); show('screenMenu'); }
-  else { show('screenUnique'); }
-}
-function startTimer(){ stopTimer(); timerInt=setInterval(()=>{ if(G&&!G.finished){G.elapsed=Date.now()-G.startTime; updateHUD();} },1000); }
-function stopTimer(){if(timerInt){clearInterval(timerInt);timerInt=null;}}
-function persist(){ if(G && G.mode==='comp'){G.elapsed=Date.now()-G.startTime; saveComp();} }
-
-let toastT=null;
-function toast(msg){
-  const el=document.getElementById('toast');
-  el.textContent=msg; el.classList.add('show');
-  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),2200);
-}
-
-/* Physical keyboard support */
-window.addEventListener('keydown',(e)=>{
-  if(document.getElementById('screenGame').classList.contains('hidden'))return;
-  if(document.getElementById('modalOverlay').classList.contains('show'))return;
-  const k=e.key;
-  if(k==='Enter'){submitGuess();}
-  else if(k==='Backspace'){delLetter();}
-  else if(/^[a-zA-Z]$/.test(k)){typeLetter(k.toUpperCase());}
-});
-
-/* =====================================================================
-   INIT
-   ===================================================================== */
-window.addEventListener('load',()=>{
-  document.getElementById('brandImg').src=IMG.coq_pilote;
-  document.getElementById('modalImg').src=IMG.coq_coeur;
-  document.getElementById('lifeImg').src=IMG.coq_triste;
-  if(tg){tg.ready(); tg.expand();}
-  setLang(lang);
-  renderCompLock(); renderWalletStatus(); renderLevelList(); renderScores();
-  detectHolder();
+/* ===================================================================== coque */
+Mots.chargerValides(Jeu.lang);
+Jeu.demarrer({
+  cle: 'motus', textes: TEXTES, niveaux: NIVEAUX.map(n => ({ ...n, num: n.len })), recompense: RECOMPENSE,
+  cles: { save: 'flc_motus_save', scores: 'flc_motus_scores', best: 'flc_motusBest' },
+  decor: '<div class="faisceau"></div><div class="faisceau"></div><div class="faisceau"></div><div class="points"></div>',
+  logo: () => [...'MOTUS'].map((l, i) => `<span class="${i === 1 || i === 3 ? 'mal' : ''}" style="--i:${i}"><b>${l}</b></span>`).join(''),
+  niveauEtape: e => Math.min(4, e >> 1),
+  langue: l => Mots.chargerValides(l),
+  preparer, installer, afficher,
+  touche: e => { if (e.key === 'Enter' || e.key === 'Backspace') { e.preventDefault(); appui(e.key); } else { const l = Mots.nu(e.key); if (/^[A-Z]$/.test(l)) appui(l); } },
+  humeur: g => g.maxTries - g.row <= 2 ? 'inquiet' : 'zen',
+  gagnee: g => !!g.guesses.at(-1)?.result.every(r => r === 'good'), perdue: g => g.row >= g.maxTries,
+  titreVictoire: g => t('victoires')[Math.min(5, g.guesses.length - 1)],
+  solution: g => g.word, score: g => ({ score: g.francEarned, words: g.wins }), compte: s => typeof s === 'number' ? s : s.words ?? 0,
+  lisible: s => typeof s.word === 'string' && Array.isArray(s.guesses),
+  /* tous les jeux de Francis partagent le même stockage : reprise des clés de la toute première version */
+  migrer() {
+    try {
+      const l = k => JSON.parse(localStorage.getItem(k) || 'null');
+      if (localStorage.getItem('flc_motus_save') === null) { const s = l('flc_compSave'); if (s && typeof s.word === 'string' && Array.isArray(s.guesses)) { localStorage.setItem('flc_motus_save', JSON.stringify(s)); localStorage.removeItem('flc_compSave'); } }
+      if (localStorage.getItem('flc_motus_scores') === null) localStorage.setItem('flc_motus_scores', JSON.stringify((l('flc_scores') || []).filter(x => x && typeof x.words === 'number')));
+    } catch (e) { }
+  },
 });
 </script>
 </body>
